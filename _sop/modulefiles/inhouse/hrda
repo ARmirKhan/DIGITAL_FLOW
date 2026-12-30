@@ -1,0 +1,10 @@
+#%Module1.0
+
+module-whatis   "HRDA Tool"
+
+# python required for HRDA
+module load python/3.9.9
+
+
+append-path PATH $env(RTL_SOP_HOME)/inhouse/hrda
+append-path PYTHONPATH $env(RTL_SOP_HOME)/inhouse/hrda/lib

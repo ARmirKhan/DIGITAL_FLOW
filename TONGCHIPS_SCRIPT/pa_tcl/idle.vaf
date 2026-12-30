@@ -1,0 +1,18 @@
+set top fabric
+
+
+SetNetStimulus -net $top.x_cc_noc_crg.cc_noc_clk_1p6g -frequency 1.6e+09 -duty 0.05
+SetNetStimulus -net $top.x_ncnoc_pcie_crg.clk_ncnoc0_pcie_1p2g -frequency 1.2e+09 -duty 0.05
+SetNetStimulus -net $top.x_ncnoc_pcie_crg.clk_ncnoc1_pcie_1p2g -frequency 1.2e+09 -duty 0.05
+SetNetStimulus -net $top.x_cc_noc_crg.cc_noc_clk_1p6g -frequency 1.6e+09 -duty 0.05
+SetNetStimulus -net $top.x_cc_noc_crg.cc_noc_clk_200m -frequency 2e+08 -duty 0.05
+SetNetStimulus -net $top.x_cc_noc_crg.clk_ref -frequency 1e+09 -duty 0.05
+
+SetNetStimulus -net {top.*data} -frequency 1.9e+9 -duty 0.1
+SetNetStimulus -net {top.*w_rptr} -frequency 1.9e+9 -duty 0.1
+
+
+
+
+
+

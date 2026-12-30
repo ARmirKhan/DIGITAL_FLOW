@@ -1,0 +1,30 @@
+- *~
+- WORK/
+- novas_libs/
+- novas.*
+- cmd.vc_*
+- db_read.log
+- *.prev
+- .dir_flag
+- .synopsys_vcst.setup
+- .vcstPref
+- vcst_command.log
+- vcst_session.log*
+- *.bak/
+- log/
+- verdiLog/
+- rslt/
++ rpt/
++ vcst_lint_rtdb/
++ vcst_lint_rtdb/reports/
+- vcst_lint_rtdb/*
++ vcst_cdc_rtdb/
++ vcst_cdc_rtdb/reports/
+- vcst_cdc_rtdb/*
++ vcst_rdc_rtdb/
++ vcst_rdc_rtdb/reports/
+- vcst_rdc_rtdb/*
+- *_rtdb/
+
+
+

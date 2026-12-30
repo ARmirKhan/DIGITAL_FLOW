@@ -1,0 +1,18 @@
+#%Module1.0
+##
+## rtl sop setup 
+##
+module-whatis   "Integrate rtl_sop with other project"
+
+set tmp [file dirname $ModulesCurrentModulefile]
+set rtl_sop_home [file normalize $tmp]
+
+setenv RTL_SOP_HOME $rtl_sop_home
+
+
+# modulefiles
+append-path MODULEPATH $rtl_sop_home/modulefiles
+
+
+# Alias
+set-alias soprun "make -f $rtl_sop_home/makefile/Makefile"

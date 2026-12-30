@@ -1,0 +1,55 @@
+#%Module1.0
+##
+## rtl sop setup 
+##
+module-whatis   "Setup rtl_sop related environments and tools"
+
+set tmp [file dirname $ModulesCurrentModulefile]
+set rtl_sop_home [file normalize $tmp]
+
+setenv RTL_SOP_HOME $rtl_sop_home
+
+# Add rtl_sop modulefiles
+append-path MODULEPATH $rtl_sop_home/modulefiles
+
+
+# load EDA modules
+# module load /eda/common_tool/eda_modulefules/setup
+
+# EDA
+#module load vcs/W-2024.09-SP2-p
+#module load verdi/W-2024.09-SP2-p
+#module load vc_static/W-2024.09-SP2-p
+#module load syn/X-2025.06-SP3-p
+setenv DC_HOME /tools/synopsys/syn/X-2025.06-SP3
+#module load lc/X-2025.06-SP2-p
+setenv LMC_HOME /tools/synopsys/lc/X-2025.06-SP2
+#module load prime/W-2024.09-SP5-p
+setenv PT_VERSION W-2024.09-SP5
+setenv PT_HOME /tools/synopsys/prime/W-2024.09-SP5
+
+#module load vcs/W-2024.09-SP2
+#module load verdi/W-2024.09-SP2
+#module load vc_static/X-2025.06-SP1
+#module load syn/W-2024.09-SP5
+#setenv DC_HOME /eda/synopsys/syn/W-2024.09-SP5
+##module load lc/V-2023.12
+##setenv LMC_HOME /tools/synopsys/lc/V-2023.12
+#module load prime/W-2024.09-SP5
+#setenv PT_VERSION W-2024.09-SP5
+#setenv PT_HOME /eda/synopsys/prime/W-2024.09-SP5
+
+# common tools
+prepend-path PATH $rtl_sop_home/bin
+
+# MAPI filelist paths
+# append-path RTL_SOP_FILELIST_PATH $rtl_sop_home/rtl/filelist
+# append-path RTL_SOP_FILELIST_PATH $rtl_sop_home/vendor
+
+# Alias
+set-alias soprun "make -f $rtl_sop_home/makefile/Makefile"
+set project_home $env(PROJECT_HOME)
+set-alias cds "cd $project_home"
+set build_home $env(PROJECT_BUILD)
+set-alias cdb "cd $build_home"
+

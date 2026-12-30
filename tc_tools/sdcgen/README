@@ -1,0 +1,9 @@
+1,Copy the template.xlsx and rename according to your requirements
+
+2,Prepare the RTL code
+
+3,run cmd 'python3 p2excel.py xxx.v xxx.xlsx'
+
+4,Complete the content of the xxx.xlsx
+
+5,run cmd 'python3 sdc_gen.py xxx.xlsx'
