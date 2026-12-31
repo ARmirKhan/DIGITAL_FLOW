@@ -35,13 +35,20 @@ include $(sop_base)/vendor/list_*.mk
 
 
 # RTL designs
--include $(addsuffix /list_*.mk,$(subst :, ,$(RTL_SOP_FILELIST_PATH)))
--include $(addsuffix /list2_*.mk,$(subst :, ,$(RTL_SOP_FILELIST_PATH)))
-#-include $(memory_home)/list2_memory.mk
-#-include $(addsuffix /list2_*.mk,$(subst :, ,$(RTL_SOP_FILELIST_PATH)))
-#
-#-include $(addsuffix /list3_*.mk,$(subst :, ,$(RTL_SOP_FILELIST_PATH)))
+#-include $(addsuffix /list_*.mk,$(subst :, ,$(RTL_SOP_FILELIST_PATH)))
+FILELIST_DIRS = $(subst :, ,$(RTL_SOP_FILELIST_PATH))
 
+FILELIST_ALL  = $(foreach dir,$(FILELIST_DIRS),$(wildcard $(dir)/list_*.mk))
+FILELIST_L0   = $(foreach dir,$(FILELIST_DIRS),$(wildcard $(dir)/list_l0_*.mk))
+FILELIST_L1   = $(foreach dir,$(FILELIST_DIRS),$(wildcard $(dir)/list_l1_*.mk))
+FILELIST_L2   = $(foreach dir,$(FILELIST_DIRS),$(wildcard $(dir)/list_l2_*.mk))
+
+FILELIST_BASE = $(filter-out $(FILELIST_L0) $(FILELIST_L1) $(FILELIST_L2),$(FILELIST_ALL))
+
+-include $(FILELIST_BASE)
+-include $(FILELIST_L0)
+-include $(FILELIST_L1)
+-include $(FILELIST_L2)
 
 
 # EDA flow rules: vlogan_elab, syn, vc_lint, vc_cdc, etc
