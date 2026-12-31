@@ -92,10 +92,10 @@ proc ude_auto_find_dont_merge {} {
     append_to_collection -unique dont_merge_container [get_cells -quiet .* -regexp -hierarchical -filter {ref_name =~ .*sync_cell_rstn.*}]
     
     # manual DFF
-    append_to_collection -unique dont_merge_container [get_cells -quiet .* -regexp -hierarchical -filter {ref_name =~ .*tongchips_dff.*}]
+    append_to_collection -unique dont_merge_container [get_cells -quiet .* -regexp -hierarchical -filter {ref_name =~ .*tvsystem_dff.*}]
 
     # syncell 
-    append_to_collection -unique dont_merge_container [get_cells -quiet .* -regexp -hierarchical -filter {ref_name =~ .*tongchips_syncdff.*}]
+    append_to_collection -unique dont_merge_container [get_cells -quiet .* -regexp -hierarchical -filter {ref_name =~ .*tvsystem_syncdff.*}]
 
     foreach_in_collection x $dont_merge_container {
         current_instance $x 
@@ -145,14 +145,14 @@ proc ude_get_glitch_free_mux_list {} {
     close $fh
 }
 
-####TODO when tongchips icg/divider/synccell release
+####TODO when tvsystem icg/divider/synccell release
 proc ude_auto_set_ideal_network {} {
     set_app_var ::check_error_list [lremove "$::check_error_list" UID-95]
 
     set ideal_pins {}
 
     # icg
-    set icg_cell [get_cells -quiet .* -regexp -hierarchical -filter  "full_name =~ .*x_tongchips_manual_.*_cell_ckln.*"]
+    set icg_cell [get_cells -quiet .* -regexp -hierarchical -filter  "full_name =~ .*x_tvsystem_manual_.*_cell_ckln.*"]
     foreach_in_collection x $icg_cell {
         append_to_collection -unique ideal_pins [get_pins [get_object_name $x]/ECK]
     }
@@ -567,6 +567,131 @@ proc ude_check_design_timing {stage} {
     }
 }
 
+# Generate NAND2 area-equivalent gate counts with and without macros.
+# Call after report_area_syn.rpt has been generated.
+proc ude_report_gate_count {{lib_pattern "ln04lpp_sc_*_flk_lvt_*"}
+                            {area_rpt rpt/report_area_syn.rpt}
+                            {gate_rpt rpt/report_gate_count.rpt}} {
+    set out [open $gate_rpt w]
+    puts $out [string repeat = 78]
+    puts $out " Gate Count Summary"
+    puts $out [string repeat = 78]
+    puts $out [format " %-32s : %s" "Source Area Report" $area_rpt]
+    puts $out [format " %-32s : %s" "Library Selection Pattern" $lib_pattern]
+
+    set failed [catch {
+        # Select exactly one loaded FLK LVT target library, independent of PVT.
+        set candidates {}
+        foreach db [get_app_var target_library] {
+            foreach_in_collection lib [get_libs -quiet ${db}:*] {
+                set name [lindex [split [get_object_name $lib] :] end]
+                if {[string match -nocase $lib_pattern $name]} {
+                    lappend candidates [list $db $name]
+                }
+            }
+        }
+        set candidates [lsort -unique $candidates]
+        if {[llength $candidates] != 1} {
+            error "Expected one matching FLK LVT target library; found [llength $candidates]: $candidates"
+        }
+        lassign [lindex $candidates 0] ref_db ref_lib
+
+        # Find the smallest ordinary two-input NAND cell by library area.
+        set nand2_list {}
+        foreach_in_collection c [get_lib_cells -quiet ${ref_db}:${ref_lib}/*] {
+            set name [file tail [get_object_name $c]]
+            if {![regexp -nocase {^(NAND2|ND2)_} $name]} { continue }
+            set area [get_attribute $c area]
+            if {![string is double -strict $area] || !($area > 0 && $area < Inf)} {
+                error "Invalid NAND2 area: $name = $area"
+            }
+            lappend nand2_list [list $area $name]
+        }
+        if {[llength $nand2_list] == 0} { error "No NAND2 candidate in $ref_lib" }
+        set nand2_list [lsort -real -index 0 [lsort -dictionary -index 1 $nand2_list]]
+        lassign [lindex $nand2_list 0] ref_area ref_cell
+
+        # Read only the logical-library summary of the existing area report.
+        set in [open $area_rpt r]
+        array set stat {}
+        while {[gets $in line] >= 0} {
+            if {[regexp {^\s*([^:]+):\s*(\S+)} $line -> key value]} {
+                set stat([string trim $key]) $value
+                if {[string trim $key] eq "Total cell area"} { break }
+            }
+        }
+        close $in
+        foreach key {"Design" "Number of cells" "Number of combinational cells" "Number of sequential cells" "Number of macros/black boxes" "Combinational area" "Noncombinational area" "Macro/Black Box area" "Total cell area"} {
+            if {![info exists stat($key)]} { error "Missing report field: $key" }
+        }
+        foreach key {"Number of cells" "Number of combinational cells" "Number of sequential cells" "Number of macros/black boxes"} {
+            if {![string is integer -strict $stat($key)] || $stat($key) < 0} {
+                error "Invalid count: $key = $stat($key)"
+            }
+        }
+        foreach key {"Combinational area" "Noncombinational area" "Macro/Black Box area" "Total cell area"} {
+            if {![string is double -strict $stat($key)] || !($stat($key) >= 0 && $stat($key) < Inf)} {
+                error "Invalid area: $key = $stat($key)"
+            }
+        }
+        set std_count [expr {$stat(Number of combinational cells) + $stat(Number of sequential cells)}]
+        set std_area  [expr {$stat(Combinational area) + $stat(Noncombinational area)}]
+        set macro_area $stat(Macro/Black Box area)
+        set total_area $stat(Total cell area)
+        if {abs($total_area - $std_area - $macro_area) > max(0.00001, 1.0e-6 * $total_area)} {
+            error "Area summary mismatch: total cell area differs from standard + macro area"
+        }
+        set logic_ge [expr {$std_area / $ref_area}]
+        set macro_ge [expr {$macro_area / $ref_area}]
+        set total_ge [expr {$total_area / $ref_area}]
+
+        foreach {label value} [list \
+            "Design" $stat(Design) \
+            "Status" "OK" \
+            "Reference DB" $ref_db \
+            "Reference Library" $ref_lib \
+            "Reference NAND2 Cell" $ref_cell \
+            "Reference NAND2 Area" [format %.8f $ref_area] \
+            "Total Cell Count (DC)" [set {stat(Number of cells)}] \
+            "Combinational Cell Count" [set {stat(Number of combinational cells)}] \
+            "Sequential Cell Count" [set {stat(Number of sequential cells)}] \
+            "Standard Cell Count (est.)" $std_count \
+            "Macro/Black Box Count" [set {stat(Number of macros/black boxes)}] \
+            "Combinational Area" [format %.6f [set {stat(Combinational area)}]] \
+            "Noncombinational Area" [format %.6f [set {stat(Noncombinational area)}]] \
+            "Standard Cell Area" [format %.6f $std_area] \
+            "Macro/Black Box Area" [format %.6f $macro_area] \
+            "Total Cell Area" [format %.6f $total_area]] {
+            puts $out [format " %-32s : %s" $label $value]
+        }
+        puts $out [string repeat - 78]
+        puts $out [format " %-32s %20s %15s" "Gate Count Scope" "GE" "MGE"]
+        foreach {label ge} [list "Logic Only (Excl. Harden)" $logic_ge \
+                                 "Harden Only (Area Equivalent)" $macro_ge \
+                                 "Total (Incl. Harden)" $total_ge] {
+            puts $out [format " %-32s %20.0f %15.6f" $label $ge [expr {$ge / 1.0e6}]]
+        }
+        puts $out [string repeat - 78]
+        puts $out " Note: Harden GE is area-equivalent only, not internal gate count."
+        puts $out " Only macro/black-box area present in the logical report is counted."
+        puts $out [string repeat - 78]
+        puts $out [format " %-12s %-45s %s" "Area" "NAND2 Candidate" "Selected"]
+        foreach item $nand2_list {
+            lassign $item area name
+            puts $out [format " %-12.8f %-45s %s" $area $name [expr {$name eq $ref_cell ? "YES" : ""}]]
+        }
+    } reason]
+
+    if {$failed} {
+        puts $out " Status                           : N/A"
+        puts $out " Reason                           : $reason"
+        puts "WARNING: Gate Count report unavailable: $reason"
+    }
+    puts $out [string repeat = 78]
+    close $out
+    return [expr {!$failed}]
+}
+
 proc ude_post_compile_report {} {
     if {$::COMPILE_STYLE == "quick" } {
         ude_timestamp "link only ude_post_compile_report"
@@ -585,6 +710,11 @@ proc ude_post_compile_report {} {
         
         puts "parallel_execute $pcmds"
         parallel_execute $pcmds
+
+        # Generate NAND2 Equivalent Gate Count Report
+        if {[catch {ude_report_gate_count} reason]} {
+            puts "WARNING: Gate Count report failed: $reason"
+        }
 
         # proc_qor > rpt/proc_qor.rpt
 
@@ -665,12 +795,14 @@ proc ude_start_gui {} {
 
 }
 
-set SUPPORTED_FAB {TSMCN06 TSMCN05 TSMC28HPC TSMC28HPC_PLUS SMIC40 UMC_40LP UMC55 INTEL_N5X}
+set SUPPORTED_FAB {TSMCN06 TSMCN05 TSMC28HPC TSMC28HPC_PLUS SMIC40 UMC_40LP UMC55 INTEL_N5X SAMSUNG_SF4}
 
-# hvt and lvt libs will be removed from the collection
-set SVT_LIB {}
+# hvt and rvt libs will be removed from the collection
 set HVT_LIB {}
+set RVT_LIB {}
 set LVT_LIB {}
+set SLVT_LIB {}
+set ULVT_LIB {}
 
 proc ude_check_fab_process {} {
     if { [lsearch $::SUPPORTED_FAB $::FAB_PROCESS] == -1 } {
@@ -679,34 +811,64 @@ proc ude_check_fab_process {} {
     }
 }
 
-
+# Apply synthesis-only clock uncertainty after reading SDC.
+# Assumption: DC time unit is ns.
 proc ude_set_clock_uncertainty_for_dc {} {
-    puts "Add margin on clock for DC"
+    set setup_ratio 0.20
+    set hold_margin 0.02
+
     set all_clock [all_clocks]
-    report_clock > rpt/report_clock.rpt
+    if {[sizeof_collection $all_clock] == 0} {
+        puts "INFO: No clocks found."
+        return
+    }
+
+    # Verify attribute availability before treating unset values as zero.
+    set clock_attrs ""
+    redirect -variable clock_attrs { list_attributes -application -class clock }
+    foreach attr {period setup_uncertainty hold_uncertainty} {
+        if {![regexp -- [format {\m%s\M} $attr] $clock_attrs]} {
+            error "Clock attribute $attr is not available."
+        }
+    }
+
     foreach_in_collection c $all_clock {
-        set cname [get_object_name $c]
-        set period [get_attribute $c period]
-        set orig_setup_uncertainty [get_attribute $c setup_uncertainty]
-        
-        # MHz
-        set freq   [expr 1.0/$period * 1000] 
-        if { $freq >= 200 } { 
-            set setup_uncertainty [expr $period * 0.2]
-            if {$orig_setup_uncertainty > $setup_uncertainty} {
-                puts "Warning:$cname original setup_uncertainty ($orig_setup_uncertainty) is larger than calcuated ($setup_uncertainty), use orig_setup_uncertainty"
-                set setup_uncertainty $orig_setup_uncertainty
-            }            
-        } else {
-            set setup_uncertainty 0.5
+        set cname  [get_object_name $c]
+        set period [get_attribute -quiet $c period]
+
+        if {![string is double -strict $period] ||
+            !($period > 0.0 && $period < Inf)} {
+            puts "WARNING: Skip $cname due to invalid period: $period"
+            continue
         }
 
-        echo "$cname $freq MHz ($period) setup: $setup_uncertainty"
+        # Read original scalar setup/hold uncertainty.
+        foreach attr {setup_uncertainty hold_uncertainty} {
+            set value [get_attribute -quiet $c $attr]
+            if {$value eq ""} { set value 0.0 }
+            if {![string is double -strict $value] || !($value > -Inf && $value < Inf)} {
+                error "Invalid $attr for $cname: $value"
+            }
+            set orig($attr) $value
+        }
 
-        set_clock_uncertainty -setup  $setup_uncertainty $c
-        set_clock_uncertainty -hold  0.02 $c
+        # 20% of actual clock period: do not relax original constraints.
+        set setup [expr {$period * $setup_ratio}]
+        set setup [expr {max($setup, $orig(setup_uncertainty))}]
+        set hold  [expr {max($hold_margin, $orig(hold_uncertainty))}]
+
+        if {$setup > $orig(setup_uncertainty)} {
+            set_clock_uncertainty -setup $setup $c
+        }
+        if {$hold > $orig(hold_uncertainty)} {
+            set_clock_uncertainty -hold $hold $c
+        }
+
+        puts [format "%-40s Period: %.4f ns  Setup: %.4f ns  Hold: %.4f ns" \
+            $cname $period $setup $hold]
     }
 }
+
 
 proc ude_set_timing_derate {} {
     set_timing_derate -data -late 1.07
@@ -935,7 +1097,35 @@ proc ude_create_path_group {} {
     report_path_group > rpt/report_path_group.rpt
 }
 
+proc ude_set_default_threshold_voltage_groups {} {
+    foreach p $::LIB_NAME_PATTERN {
+        foreach_in_collection lib [get_libs -quiet .* -regexp -filter "name=~$p"] {
+            set lname [get_object_name $lib]
+            set grp ""
+
+            # 注意匹配顺序:先匹配  ulvt/slvt,避免被  lvt 误匹配
+            if {[regexp -nocase {ulvt} $lname]} {
+                set grp ULVT
+            } elseif {[regexp -nocase {slvt} $lname]} {
+                set grp SLVT
+            } elseif {[regexp -nocase {lvt} $lname]} {
+                set grp LVT
+            } elseif {[regexp -nocase {hvt} $lname]} {
+                set grp HVT
+            } elseif {[regexp -nocase {rvt} $lname]} {
+                set grp RVT
+            }
+
+            if {$grp ne ""} {
+                puts "Set default_threshold_voltage_group=$grp on library $lname"
+                set_attribute $lib default_threshold_voltage_group $grp
+            }
+        }
+    }
+}
+
 proc ude_limit_lvt_cells {} {
+    ude_set_default_threshold_voltage_groups
     set all_libs {}
     foreach p $::LIB_NAME_PATTERN {
         append_to_collection -unique all_libs [get_libs .* -regexp -filter name=~$p]
@@ -954,15 +1144,27 @@ proc ude_limit_lvt_cells {} {
             }
         }
 
-        foreach p $::SVT_LIB_PATTERN {
+        foreach p $::RVT_LIB_PATTERN {
             if { [regexp $p $vt_group_name] } {
-                dict append svt_group $vt_group_name
+                dict append rvt_group $vt_group_name
             }
         }
         
         foreach p $::LVT_LIB_PATTERN {
             if { [regexp $p $vt_group_name] } {
                 dict append lvt_group $vt_group_name
+            }
+        }
+
+        foreach p $::SLVT_LIB_PATTERN {
+            if { [regexp $p $vt_group_name] } {
+                dict append slvt_group $vt_group_name
+            }
+        }
+
+        foreach p $::ULVT_LIB_PATTERN {
+            if { [regexp $p $vt_group_name] } {
+                dict append ulvt_group $vt_group_name
             }
         }
     }
@@ -976,10 +1178,10 @@ proc ude_limit_lvt_cells {} {
         }        
     }
         
-    if {[info exists svt_group]} {
-        set all_vt_groups [dict keys $svt_group]
-        if {$::SVT_RATIO != {} } {
-            set set_multi_vth_constraint_cmd "set_multi_vth_constraint -lvth_groups {$all_vt_groups} -lvth_percentage $::SVT_RATIO -type hard"
+    if {[info exists rvt_group]} {
+        set all_vt_groups [dict keys $rvt_group]
+        if {$::RVT_RATIO != {} } {
+            set set_multi_vth_constraint_cmd "set_multi_vth_constraint -lvth_groups {$all_vt_groups} -lvth_percentage $::RVT_RATIO -type hard"
             puts $set_multi_vth_constraint_cmd
             eval $set_multi_vth_constraint_cmd
         }        
@@ -991,7 +1193,25 @@ proc ude_limit_lvt_cells {} {
             set set_multi_vth_constraint_cmd "set_multi_vth_constraint -lvth_groups {$all_vt_groups} -lvth_percentage $::LVT_RATIO -type hard"
             puts $set_multi_vth_constraint_cmd
             eval $set_multi_vth_constraint_cmd
-        }        
+        }
+    }
+
+    if {[info exists slvt_group]} {
+        set all_vt_groups [dict keys $slvt_group]
+        if {$::SLVT_RATIO != {} } {
+            set set_multi_vth_constraint_cmd "set_multi_vth_constraint -lvth_groups {$all_vt_groups} -lvth_percentage $::SLVT_RATIO -type hard"
+            puts $set_multi_vth_constraint_cmd
+            eval $set_multi_vth_constraint_cmd
+        }
+    }
+
+    if {[info exists ulvt_group]} {
+        set all_vt_groups [dict keys $ulvt_group]
+        if {$::ULVT_RATIO != {} } {
+            set set_multi_vth_constraint_cmd "set_multi_vth_constraint -lvth_groups {$all_vt_groups} -lvth_percentage $::ULVT_RATIO -type hard"
+            puts $set_multi_vth_constraint_cmd
+            eval $set_multi_vth_constraint_cmd
+        }
     }
 }
 
@@ -1132,6 +1352,17 @@ proc ude_compile {} {
         ude_exit
     }
     
+    # Synthesis engine information
+    puts [string repeat "=" 78]
+    puts " Synthesis Configuration"
+    puts [string repeat "-" 78]
+    puts " DC NXT Mode        : [shell_is_dcnxt_shell]"
+    puts " Topographical Mode : [shell_is_in_topographical_mode]"
+    puts " Configured Cores   : $::MAX_CORE"
+    puts " Compile Style      : $::COMPILE_STYLE"
+    puts " Compile Command    : $compile_cmd"
+    puts [string repeat "=" 78]
+
     echo $compile_cmd
     if {$compile_cmd != {} } {
         ude_check_status [eval $compile_cmd]
@@ -1180,6 +1411,7 @@ proc ude_select_library_cell {} {
         } else {
             tsmc28hpc_dont_use_sync_cell
         }
+    } elseif {$::FAB_PROCESS == "SAMSUNG_SF4"} {
     } elseif {$::FAB_PROCESS == "TSMC28HPC_PLUS"} {
     } elseif {$::FAB_PROCESS == "SMIC40"} {
     } elseif {$::FAB_PROCESS == "UMC_40LP"} {
