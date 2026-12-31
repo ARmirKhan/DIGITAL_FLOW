@@ -1,9 +1,0 @@
-global_lint_waivers += $(sop_base)/rtl/vcst/sop_rtl_lint_waiver__common.tcl
-global_lint_waivers += $(sop_base)/rtl/vcst/sop_rtl_lint_waiver__dft_physical_mem_pin.tcl
-global_lint_waivers += $(sop_base)/rtl/vcst/sop_rtl_lint_waiver__dft_stdcell_pin.tcl
-global_lint_waivers += $(sop_base)/rtl/vcst/sop_rtl_lint_waiver__dft_common_signals.tcl
-
-$(call declare-mod, common_funcs)
-$(call add,ihdr,common_funcs, $(sop_base)/rtl/common_funcs.vh)
-$(call add,idir,common_funcs, $(sop_base)/rtl)
-$(call add,mhdl_incdir,common_funcs,$(sop_base)/rtl)

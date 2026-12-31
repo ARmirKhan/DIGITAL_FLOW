@@ -86,9 +86,9 @@ class MemChecker:
             file_list = pri_all_file(mem)
             for view in self.view_list:
                 if (mem_name.startswith('/ts')):
-                    filename = view.replace('/tvsystem_lib/project/naqu/pre_100p/tsmc/','/tvsystem_lib/project/naqu/100p/tsmc/').replace(self.example_name.split('_120a')[0],mem_name.split('_120a')[0]).replace(self.example_name,mem_name)
+                    filename = view.replace('/tongchips_lib/project/naqu/pre_100p/tsmc/','/tongchips_lib/project/naqu/100p/tsmc/').replace(self.example_name.split('_120a')[0],mem_name.split('_120a')[0]).replace(self.example_name,mem_name)
                 else:
-                    filename = view.replace('/tvsystem_lib/project/naqu/pre_100p/tsmc/','/tvsystem_lib/project/naqu/100p/tsmc/').replace(self.example_name,mem_name).replace(self.example_name.split('_120a')[0],mem_name)
+                    filename = view.replace('/tongchips_lib/project/naqu/pre_100p/tsmc/','/tongchips_lib/project/naqu/100p/tsmc/').replace(self.example_name,mem_name).replace(self.example_name.split('_120a')[0],mem_name)
                 #filename = view.replace(self.example_name,mem_name).replace(self.example_name.split('_')[0],mem_name.split('_')[0])
                 if filename in file_list:
                     #print("file {} exist".format(filename))
@@ -105,15 +105,15 @@ class MemChecker:
 
 
 def GenChecker():
-    tsmc_sramsp_filelist = pri_all_file('/tvsystem_lib/project/naqu/85p/tsmc/ts1n05hslvta256x21m4zhocpy_120b')
+    tsmc_sramsp_filelist = pri_all_file('/tongchips_lib/project/naqu/85p/tsmc/ts1n05hslvta256x21m4zhocpy_120b')
     tsmc_sram_sp = MemChecker('tsmc_sram_sp')
     tsmc_sram_sp.SetViewList(tsmc_sramsp_filelist)
     tsmc_sram_sp.SetExampleName('/ts1n05hslvta256x21m4zhocpy_120b')
-    tsmc_romsp_filelist = pri_all_file('/tvsystem_lib/project/naqu/pre_100p/tsmc/ts3n05ulvta2048x16m16zoy_120a')
+    tsmc_romsp_filelist = pri_all_file('/tongchips_lib/project/naqu/pre_100p/tsmc/ts3n05ulvta2048x16m16zoy_120a')
     tsmc_rom_sp = MemChecker('tsmc_rom_sp')
     tsmc_rom_sp.SetViewList(tsmc_romsp_filelist)
     tsmc_rom_sp.SetExampleName('/ts3n05ulvta2048x16m16zoy_120a')
-    tsmc_sram2p_filelist = pri_all_file('/tvsystem_lib/project/naqu/pre_100p/tsmc/ts6n05ulvtb84x210m1zhocp_120a')
+    tsmc_sram2p_filelist = pri_all_file('/tongchips_lib/project/naqu/pre_100p/tsmc/ts6n05ulvtb84x210m1zhocp_120a')
     tsmc_sram_2p = MemChecker('tsmc_sram_2p')
     tsmc_sram_2p.SetViewList(tsmc_sram2p_filelist)
     tsmc_sram_2p.SetExampleName('/ts6n05ulvtb84x210m1zhocp_120a')

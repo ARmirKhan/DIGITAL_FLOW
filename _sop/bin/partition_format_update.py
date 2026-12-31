@@ -402,34 +402,34 @@ if __name__ == "__main__":
                                 phyical_path='fcisram_sp_hde_perseus_svt_mvt/r7p0/datatable'
                             phyical_name=partition[i].replace('DIV=','').split(' ')[0]
                             phyical_part='DIV'                            
-                            os.chdir('/tvsystem_lib/vendor/arm/tsmc/cln05fb41001/%s/'%phyical_path)
+                            os.chdir('/tongchips_lib/vendor/arm/tsmc/cln05fb41001/%s/'%phyical_path)
                             #print(phyical_name)                                                                    
                             if os.path.exists('%s_ssgnp_cworstccworstt_0p675v_0p675v_0c.dat'%phyical_name) :                        
-                                tcyclea,tcycleb,geomx,geomy,area,tcq,icc_c_rd1,icc_c_wr1,icc_p_rd1,icc_p_wr1,icc_standby_c_chipdisable,icc_standby_p_chipdisable,icc_standby_c_chipenable,icc_standby_p_chipenable,icc_standby_c_qnap,icc_standby_p_qnap,icc_standby_c_retention,icc_standby_p_retention,tckh,tckl=get_ppa_arm(phyical_name,'/tvsystem_lib/vendor/arm/tsmc/cln05fb41001/%s/'%phyical_path)
+                                tcyclea,tcycleb,geomx,geomy,area,tcq,icc_c_rd1,icc_c_wr1,icc_p_rd1,icc_p_wr1,icc_standby_c_chipdisable,icc_standby_p_chipdisable,icc_standby_c_chipenable,icc_standby_p_chipenable,icc_standby_c_qnap,icc_standby_p_qnap,icc_standby_c_retention,icc_standby_p_retention,tckh,tckl=get_ppa_arm(phyical_name,'/tongchips_lib/vendor/arm/tsmc/cln05fb41001/%s/'%phyical_path)
                                 data.append(['%s'%partition_listline[0],'%s'%partition_listline[1],'%s'%partition_listline[2],'%s'%partition_listline[3],'%s'%wrapper_name,'%d'%int(partition_listline[5]),'%s'%phyical_part,'%s'%phyical_name,'%f'%tcyclea,'%f'%tcycleb,'%f'%geomx,'%f'%geomy,'%f'%area,'%s'%tcq,'%f'%icc_c_rd1,'%f'%icc_c_wr1,'%f'%icc_p_rd1,'%f'%icc_p_wr1,'%f'%icc_standby_c_chipdisable,'%f'%icc_standby_p_chipdisable,'%f'%icc_standby_c_chipenable,'%f'%icc_standby_p_chipenable,'%f'%icc_standby_c_qnap,'%f'%icc_standby_p_qnap,'%f'%icc_standby_c_retention,'%f'%icc_standby_p_retention,'%f'%tckh,'%f'%tckl])
         
                     else:
                         if (partition[i].find('REM')>=0):
                             line_list=partition[i].strip('\n').replace('REM=','').replace('DIV=','').split(' ')
-                            os.chdir('/tvsystem_lib/memory/95p/')
+                            os.chdir('/tongchips_lib/memory/95p/')
                             #print(line_list)                        
                             if os.path.exists(line_list[0]) and os.path.exists(line_list[1]) :
                                 phyical_part='DIV'
                                 phyical_name=line_list[0]                
-                                tcyclea,tcycleb,geomx,geomy,area,tcq,icc_c_rd1,icc_c_wr1,icc_p_rd1,icc_p_wr1,icc_standby_c_chipdisable,icc_standby_p_chipdisable,icc_standby_c_chipenable,icc_standby_p_chipenable,icc_standby_c_qnap,icc_standby_p_qnap,icc_standby_c_retention,icc_standby_p_retention,tckh,tckl=get_ppa_arm(phyical_name,'/tvsystem_lib/memory/95p/%s'%phyical_name)
+                                tcyclea,tcycleb,geomx,geomy,area,tcq,icc_c_rd1,icc_c_wr1,icc_p_rd1,icc_p_wr1,icc_standby_c_chipdisable,icc_standby_p_chipdisable,icc_standby_c_chipenable,icc_standby_p_chipenable,icc_standby_c_qnap,icc_standby_p_qnap,icc_standby_c_retention,icc_standby_p_retention,tckh,tckl=get_ppa_arm(phyical_name,'/tongchips_lib/memory/95p/%s'%phyical_name)
                                 data.append(['%s'%partition_listline[0],'%s'%partition_listline[1],'%s'%partition_listline[2],'%s'%partition_listline[3],'%s'%wrapper_name,'%d'%int(partition_listline[5]),'%s'%phyical_part,'%s'%phyical_name,'%f'%tcyclea,'%f'%tcycleb,'%f'%geomx,'%f'%geomy,'%f'%area,'%s'%tcq,'%f'%icc_c_rd1,'%f'%icc_c_wr1,'%f'%icc_p_rd1,'%f'%icc_p_wr1,'%f'%icc_standby_c_chipdisable,'%f'%icc_standby_p_chipdisable,'%f'%icc_standby_c_chipenable,'%f'%icc_standby_p_chipenable,'%f'%icc_standby_c_qnap,'%f'%icc_standby_p_qnap,'%f'%icc_standby_c_retention,'%f'%icc_standby_p_retention,'%f'%tckh,'%f'%tckl])
                                 phyical_part='REM'
                                 phyical_name=line_list[1]                
-                                tcyclea,tcycleb,geomx,geomy,area,tcq,icc_c_rd1,icc_c_wr1,icc_p_rd1,icc_p_wr1,icc_standby_c_chipdisable,icc_standby_p_chipdisable,icc_standby_c_chipenable,icc_standby_p_chipenable,icc_standby_c_qnap,icc_standby_p_qnap,icc_standby_c_retention,icc_standby_p_retention,tckh,tckl=get_ppa_arm(phyical_name,'/tvsystem_lib/memory/95p/%s'%phyical_name)
+                                tcyclea,tcycleb,geomx,geomy,area,tcq,icc_c_rd1,icc_c_wr1,icc_p_rd1,icc_p_wr1,icc_standby_c_chipdisable,icc_standby_p_chipdisable,icc_standby_c_chipenable,icc_standby_p_chipenable,icc_standby_c_qnap,icc_standby_p_qnap,icc_standby_c_retention,icc_standby_p_retention,tckh,tckl=get_ppa_arm(phyical_name,'/tongchips_lib/memory/95p/%s'%phyical_name)
                                 data.append(['%s'%partition_listline[0],'%s'%partition_listline[1],'%s'%partition_listline[2],'%s'%partition_listline[3],'%s'%wrapper_name,'%d'%int(partition_listline[5]),'%s'%phyical_part,'%s'%phyical_name,'%f'%tcyclea,'%f'%tcycleb,'%f'%geomx,'%f'%geomy,'%f'%area,'%s'%tcq,'%f'%icc_c_rd1,'%f'%icc_c_wr1,'%f'%icc_p_rd1,'%f'%icc_p_wr1,'%f'%icc_standby_c_chipdisable,'%f'%icc_standby_p_chipdisable,'%f'%icc_standby_c_chipenable,'%f'%icc_standby_p_chipenable,'%f'%icc_standby_c_qnap,'%f'%icc_standby_p_qnap,'%f'%icc_standby_c_retention,'%f'%icc_standby_p_retention,'%f'%tckh,'%f'%tckl])
 
                         else:
                             #print(partition[i].strip('\n ').replace('DIV=',''))                        
-                            os.chdir('/tvsystem_lib/memory/95p/')   
+                            os.chdir('/tongchips_lib/memory/95p/')   
                             if os.path.exists(partition[i].strip('\n ').replace('DIV=','')) :                        
                                 phyical_name=partition[i].strip('\n ').replace('DIV=','')
                                 phyical_part='DIV'
-                                tcyclea,tcycleb,geomx,geomy,area,tcq,icc_c_rd1,icc_c_wr1,icc_p_rd1,icc_p_wr1,icc_standby_c_chipdisable,icc_standby_p_chipdisable,icc_standby_c_chipenable,icc_standby_p_chipenable,icc_standby_c_qnap,icc_standby_p_qnap,icc_standby_c_retention,icc_standby_p_retention,tckh,tckl=get_ppa_arm(phyical_name,'/tvsystem_lib/memory/95p/%s'%phyical_name)
+                                tcyclea,tcycleb,geomx,geomy,area,tcq,icc_c_rd1,icc_c_wr1,icc_p_rd1,icc_p_wr1,icc_standby_c_chipdisable,icc_standby_p_chipdisable,icc_standby_c_chipenable,icc_standby_p_chipenable,icc_standby_c_qnap,icc_standby_p_qnap,icc_standby_c_retention,icc_standby_p_retention,tckh,tckl=get_ppa_arm(phyical_name,'/tongchips_lib/memory/95p/%s'%phyical_name)
                                 data.append(['%s'%partition_listline[0],'%s'%partition_listline[1],'%s'%partition_listline[2],'%s'%partition_listline[3],'%s'%wrapper_name,'%d'%int(partition_listline[5]),'%s'%phyical_part,'%s'%phyical_name,'%f'%tcyclea,'%f'%tcycleb,'%f'%geomx,'%f'%geomy,'%f'%area,'%s'%tcq,'%f'%icc_c_rd1,'%f'%icc_c_wr1,'%f'%icc_p_rd1,'%f'%icc_p_wr1,'%f'%icc_standby_c_chipdisable,'%f'%icc_standby_p_chipdisable,'%f'%icc_standby_c_chipenable,'%f'%icc_standby_p_chipenable,'%f'%icc_standby_c_qnap,'%f'%icc_standby_p_qnap,'%f'%icc_standby_c_retention,'%f'%icc_standby_p_retention,'%f'%tckh,'%f'%tckl])
                           
                               

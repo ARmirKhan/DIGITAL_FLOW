@@ -7,7 +7,7 @@ lappend check_error_list LINT-0
 
 ude_read_design vg
 link
-
+ude_set_default_threshold_voltage_groups
 check_design > rpt/check_design.mapped.rpt
 
 # exec mkdir -p $env(PROJECT_SRC)/deliver/netlist

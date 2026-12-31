@@ -33,24 +33,24 @@ change_names -rules {standard_names} -hierarchy
 
 #CDC specific configurations
 configure_cdc_nff_sync -skip_sync 
-#configure_cdc_nff_sync -uds_modules {tvsystem_syncdff2_rst}
-#configure_cdc_nff_sync -uds_modules {tvsystem_syncdff3_rst}
-#configure_cdc_nff_sync -uds_modules {tvsystem_syncdff4_rst} 
-#configure_cdc_nff_sync -uds_modules {tvsystem_syncdff2_set}
-#configure_cdc_nff_sync -uds_modules {tvsystem_syncdff3_set}
-#configure_cdc_nff_sync -uds_modules {tvsystem_syncdff4_set} 
+#configure_cdc_nff_sync -uds_modules {tongchips_syncdff2_rst}
+#configure_cdc_nff_sync -uds_modules {tongchips_syncdff3_rst}
+#configure_cdc_nff_sync -uds_modules {tongchips_syncdff4_rst} 
+#configure_cdc_nff_sync -uds_modules {tongchips_syncdff2_set}
+#configure_cdc_nff_sync -uds_modules {tongchips_syncdff3_set}
+#configure_cdc_nff_sync -uds_modules {tongchips_syncdff4_set} 
 #configure_cdc_data_sync -skip_autoqual
 #configure_cdc_nff_sync -ignore_multi_domain_sources yes
 #configure_cdc_nff_sync -allow_combo_logic yes
 #configure_cdc_asyncrst_nff_sync -allowed_modules {rst_synczr} -depth 1
 #configure_cdc_asyncrst_nff_sync -allowed_modules {sync_cell_rstn} -depth 1
 #configure_cdc_asyncrst_nff_sync -allowed_modules {sync_cell_rstn_div} -depth 1
-#configure_cdc_asyncrst_nff_sync -allowed_modules {tvsystem_rst_sync_2} -depth 1
-#configure_cdc_asyncrst_nff_sync -allowed_modules {tvsystem_rst_sync_3} -depth 1
-#configure_cdc_asyncrst_nff_sync -allowed_modules {tvsystem_rst_sync_4} -depth 1
+#configure_cdc_asyncrst_nff_sync -allowed_modules {tongchips_rst_sync_2} -depth 1
+#configure_cdc_asyncrst_nff_sync -allowed_modules {tongchips_rst_sync_3} -depth 1
+#configure_cdc_asyncrst_nff_sync -allowed_modules {tongchips_rst_sync_4} -depth 1
 #configure_cdc_asyncrst_nff_sync -allowed_modules {gic700_reset_sync_wrap_64_bypass_cc} -depth 1
-#configure_cdc_asyncrst_nff_sync -allowed_modules {tvsystem_rst_sync_div} -depth 1
-#configure_cdc_asyncrst_nff_sync -allowed_modules {tvsystem_rst_sync_3_div} -depth 1
+#configure_cdc_asyncrst_nff_sync -allowed_modules {tongchips_rst_sync_div} -depth 1
+#configure_cdc_asyncrst_nff_sync -allowed_modules {tongchips_rst_sync_3_div} -depth 1
 #configure_cdc_asyncrst_nff_sync -allowed_modules {rst_pipe} -depth 1
 #configure_cdc_asyncrst_nff_sync -allowed_modules {dwc_pcie5_phy_x4_ns_pcs_raw_gen_rst_sync} -depth 1
 #configure_cdc_asyncrst_nff_sync -allowed_modules {dwc_pcie5_upcs_x4_ns_pipe_gen_rst_sync} -depth 1

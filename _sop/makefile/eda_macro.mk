@@ -2858,7 +2858,7 @@ endef
 define display-memory-hierarchy
 $(foreach m,$(call dedup,$(module)),					\
             $(call add,vcsopt,$m,+define+DISPLAY_MEM_HIERARCHY)		\
-            $(if $(tvsystem_memory_wrap_debug),				\
+            $(if $(tongchips_memory_wrap_debug),				\
                  $(call add,vcsopt,$m,+define+HJ_MEMORY_WRAP_DEBUG))			
             $(call display-memory-internal,$m))
 endef

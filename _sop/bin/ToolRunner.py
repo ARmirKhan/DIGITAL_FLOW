@@ -249,7 +249,7 @@ class ToolRunner:
         try:
             self.ParseLog()
         except Exception:
-            self.logger.warn("Log for {0.args.module_name} is unavailable".format(self))
+            self.logger.warning("Log for {0.args.module_name} is unavailable".format(self))
 
 
     def ParseLog(self):
@@ -324,7 +324,7 @@ class trVCLP(ToolRunner):
                                                                                    self.warning))
             self.parselog_pass = False               
         elif self.warning:                           
-            self.logger.warn("{}: vc_lp Fail on {}: error={}, warning={}".format(self.log_mtime_str,
+            self.logger.warning("{}: vc_lp Fail on {}: error={}, warning={}".format(self.log_mtime_str,
                                                                                   self.args.module_name,
                                                                                   self.error,
                                                                                   self.warning))
@@ -395,7 +395,7 @@ class trVCLint(ToolRunner):
                                                                                               self.warning))
             self.parselog_pass = False
         elif self.warning:
-            self.logger.warn("{}: vc_lint Fail on {}: fatal={}, error={}, warning={}".format(self.log_mtime_str,
+            self.logger.warning("{}: vc_lint Fail on {}: fatal={}, error={}, warning={}".format(self.log_mtime_str,
                                                                                              self.args.module_name,
                                                                                              self.fatal,
                                                                                              self.error,
@@ -491,7 +491,7 @@ class trVCCDC(ToolRunner):
                                                                                            self.fatal,
                                                                                            self.error,
                                                                                            self.warning))
-            #self.logger.warn("{}: warning on {}:error={}, warning={}".format(self.log_mtime_str,
+            #self.logger.warning("{}: warning on {}:error={}, warning={}".format(self.log_mtime_str,
             #                                                                 self.args.module_name,
             #                                                                 self.error,
             #                                                                 self.warning))
@@ -590,7 +590,7 @@ class trVCRDC(ToolRunner):
                                                                                            self.fatal,
                                                                                            self.error,
                                                                                            self.warning))
-            #self.logger.warn("{}: warning on {}:error={}, warning={}".format(self.log_mtime_str,
+            #self.logger.warning("{}: warning on {}:error={}, warning={}".format(self.log_mtime_str,
             #                                                                 self.args.module_name,
             #                                                                 self.error,
             #                                                                 self.warning))
@@ -732,7 +732,7 @@ class trSGCHECK(ToolRunner):
                                                                                       self.error,
                                                                                       self.warning))
                 elif warning:
-                    self.logger.warn("{}:{}: fail on {}:error={}, warning={}".format(log_mtime_str,
+                    self.logger.warning("{}:{}: fail on {}:error={}, warning={}".format(log_mtime_str,
                                                                                      log_file,
                                                                                      self.args.module_name,
                                                                                      self.error,
@@ -885,6 +885,10 @@ class trDC(ToolRunner):
             raise Exception
         else:
             cmd.append(self.args.dc_shell)
+
+        # Minimize peak memory for DC NXT synthesis
+        if (os.path.basename(self.args.dc_shell) == "dcnxt_shell" and self.args.flow_name == "dc_syn"):
+            cmd.append("-minimize_peak_mem")
 
         if self.args.topographical_mode:
             cmd.append("-topographical_mode")

@@ -14,21 +14,21 @@ function reg [31:0] log2_cnt;
     log2_cnt = log2_cnt+1;
 endfunction
 
-function reg [31:0] tvsystem_ecc_width;
+function reg [31:0] tongchips_ecc_width;
   input reg [31:0] dat_width;
 
   if(dat_width <= 4)
-    tvsystem_ecc_width = 4;
+    tongchips_ecc_width = 4;
   else if(dat_width <= 11)
-    tvsystem_ecc_width = 5;
+    tongchips_ecc_width = 5;
   else if(dat_width <= 26)
-    tvsystem_ecc_width = 6;
+    tongchips_ecc_width = 6;
   else if(dat_width <= 57)
-    tvsystem_ecc_width = 7;
+    tongchips_ecc_width = 7;
   else if(dat_width <= 120)
-    tvsystem_ecc_width = 8;
+    tongchips_ecc_width = 8;
   else if(dat_width <= 247)
-    tvsystem_ecc_width = 9;
+    tongchips_ecc_width = 9;
   else
-    tvsystem_ecc_width = 10;
+    tongchips_ecc_width = 10;
 endfunction

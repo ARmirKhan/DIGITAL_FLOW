@@ -92,10 +92,10 @@ proc ude_auto_find_dont_merge {} {
     append_to_collection -unique dont_merge_container [get_cells -quiet .* -regexp -hierarchical -filter {ref_name =~ .*sync_cell_rstn.*}]
     
     # manual DFF
-    append_to_collection -unique dont_merge_container [get_cells -quiet .* -regexp -hierarchical -filter {ref_name =~ .*tvsystem_dff.*}]
+    append_to_collection -unique dont_merge_container [get_cells -quiet .* -regexp -hierarchical -filter {ref_name =~ .*tongchips_dff.*}]
 
     # syncell 
-    append_to_collection -unique dont_merge_container [get_cells -quiet .* -regexp -hierarchical -filter {ref_name =~ .*tvsystem_syncdff.*}]
+    append_to_collection -unique dont_merge_container [get_cells -quiet .* -regexp -hierarchical -filter {ref_name =~ .*tongchips_syncdff.*}]
 
     foreach_in_collection x $dont_merge_container {
         current_instance $x 
@@ -145,14 +145,14 @@ proc ude_get_glitch_free_mux_list {} {
     close $fh
 }
 
-####TODO when tvsystem icg/divider/synccell release
+####TODO when tongchips icg/divider/synccell release
 proc ude_auto_set_ideal_network {} {
     set_app_var ::check_error_list [lremove "$::check_error_list" UID-95]
 
     set ideal_pins {}
 
     # icg
-    set icg_cell [get_cells -quiet .* -regexp -hierarchical -filter  "full_name =~ .*x_tvsystem_manual_.*_cell_ckln.*"]
+    set icg_cell [get_cells -quiet .* -regexp -hierarchical -filter  "full_name =~ .*x_tongchips_manual_.*_cell_ckln.*"]
     foreach_in_collection x $icg_cell {
         append_to_collection -unique ideal_pins [get_pins [get_object_name $x]/ECK]
     }
@@ -712,17 +712,17 @@ proc ude_set_timing_derate {} {
     set_timing_derate -data -late 1.07
 }
 
-proc tvsystem_set_abs_max_delay {{out_file rslt/set_abs_max_delay.tcl} {file_mode w}} {
+proc tongchips_set_abs_max_delay {{out_file rslt/set_abs_max_delay.tcl} {file_mode w}} {
     if {$out_file == "stdout"} {
         set file_handler stdout
     } else {
         if {$file_mode == "w" } {
-            puts "tvsystem_set_abs_max_delay overwrite to $out_file.prev"
+            puts "tongchips_set_abs_max_delay overwrite to $out_file.prev"
             if {[file exists $out_file]==1} {
                 file rename -force $out_file  $out_file.prev
             }
         } elseif {$file_mode == "a"} {
-            puts "tvsystem_set_abs_max_delay append to $out_file.prev"
+            puts "tongchips_set_abs_max_delay append to $out_file.prev"
         } else {
             puts "Error:unknown file_mode: $file_mode"
         }
@@ -731,7 +731,7 @@ proc tvsystem_set_abs_max_delay {{out_file rslt/set_abs_max_delay.tcl} {file_mod
 
     puts $file_handler "# Absolute set_max_delay"
     
-    set all_cdc_cells [get_cells -quiet -hierarchical .* -filter "full_name =~ .*x_tvsystem_manual_.*_cell_syncdff_.*"  -regexp]
+    set all_cdc_cells [get_cells -quiet -hierarchical .* -filter "full_name =~ .*x_tongchips_manual_.*_cell_syncdff_.*"  -regexp]
 
     # reset synchronizer output
     set sync_cell_rstn [get_cells -quiet .* -regexp -hierarchical -filter {ref_name =~ .*sync_cell_rstn.*}]
@@ -764,7 +764,7 @@ proc tvsystem_set_abs_max_delay {{out_file rslt/set_abs_max_delay.tcl} {file_mod
 
 
 
-# input LIBCELL_PATTERN {.*x_tvsystem_manual_cell.*}
+# input LIBCELL_PATTERN {.*x_tongchips_manual_cell.*}
 # input DT_LIBCELL_PATTERN {.*\/u_trng\/.*}
 # input EXTRA_SO_CELL_PATTERN { {full_name=~.*u_sec_apb_activeshield_cmp.* && is_hierarchical==false} }
 # input EXTRA_DT_CELL_PATTERN {}
@@ -1680,19 +1680,19 @@ define_proc_attributes report_clock_hierarchy \
 
 
 
-proc tvsystem_set_afifo_max_delay {{out_file rslt/set_afifo_max_delay.tcl} {file_mode w} {out_file_sc rslt/set_afifo_special_check_list.tcl} {file_mode_sc w} {out_file_dm rslt/set_afifo_dont_merge_list.tcl} {file_mode_dm w}} {
+proc tongchips_set_afifo_max_delay {{out_file rslt/set_afifo_max_delay.tcl} {file_mode w} {out_file_sc rslt/set_afifo_special_check_list.tcl} {file_mode_sc w} {out_file_dm rslt/set_afifo_dont_merge_list.tcl} {file_mode_dm w}} {
     set_app_var ::check_error_list [lremove "$::check_error_list" UID-95]
 
     if {$out_file == "stdout"} {
         set file_handler stdout
     } else {
         if {$file_mode == "w" } {
-            puts "tvsystem_set_afifo_max_delay overwrite to $out_file.prev"
+            puts "tongchips_set_afifo_max_delay overwrite to $out_file.prev"
             if {[file exists $out_file]==1} {
                 file rename -force $out_file  $out_file.prev
             }
         } elseif {$file_mode == "a"} {
-            puts "tvsystem_set_afifo_max_delay append to $out_file.prev"
+            puts "tongchips_set_afifo_max_delay append to $out_file.prev"
         } else {
             puts "Error:unknown file_mode: $file_mode"
         }
@@ -1703,12 +1703,12 @@ proc tvsystem_set_afifo_max_delay {{out_file rslt/set_afifo_max_delay.tcl} {file
         set file_handler_sc stdout_sc
     } else {
         if {$file_mode_sc == "w" } {
-            puts "tvsystem_set_afifo_max_delay overwrite to $out_file_sc.prev"
+            puts "tongchips_set_afifo_max_delay overwrite to $out_file_sc.prev"
             if {[file exists $out_file_sc]==1} {
                 file rename -force $out_file_sc  $out_file_sc.prev
             }
         } elseif {$file_mode_sc == "a"} {
-            puts "tvsystem_set_afifo_max_delay append to $out_file_sc.prev"
+            puts "tongchips_set_afifo_max_delay append to $out_file_sc.prev"
         } else {
             puts "Error:unknown file_mode_sc: $file_mode_sc"
         }
@@ -1719,12 +1719,12 @@ proc tvsystem_set_afifo_max_delay {{out_file rslt/set_afifo_max_delay.tcl} {file
         set file_handler_dm stdout_dm
     } else {
         if {$file_mode_dm == "w" } {
-            puts "tvsystem_set_afifo_max_delay overwrite to $out_file_dm.prev"
+            puts "tongchips_set_afifo_max_delay overwrite to $out_file_dm.prev"
             if {[file exists $out_file_dm]==1} {
                 file rename -force $out_file_dm  $out_file_dm.prev
             }
         } elseif {$file_mode_dm == "a"} {
-            puts "tvsystem_set_afifo_max_delay append to $out_file_dm.prev"
+            puts "tongchips_set_afifo_max_delay append to $out_file_dm.prev"
         } else {
             puts "Error:unknown file_mode_dm: $file_mode_dm"
         }
@@ -1759,7 +1759,7 @@ proc tvsystem_set_afifo_max_delay {{out_file rslt/set_afifo_max_delay.tcl} {file
 
 		set afifo_sdc_wrp_name [get_object_name $afifo_sdc_wrp_cell]
 
-		foreach_in_collection afifo_wrptr_sync_cell [get_cells -quiet -hier dt_x_tvsystem_manual_dt_cell_syncdff_rst -filter "full_name =~ ${afifo_sdc_wrp_name}*wgptr_cdc_synczr*"] {
+		foreach_in_collection afifo_wrptr_sync_cell [get_cells -quiet -hier dt_x_tongchips_manual_dt_cell_syncdff_rst -filter "full_name =~ ${afifo_sdc_wrp_name}*wgptr_cdc_synczr*"] {
     	        
     	        set afifo_wrptr_sync_cell_name [get_object_name $afifo_wrptr_sync_cell]
     	        
@@ -1767,7 +1767,7 @@ proc tvsystem_set_afifo_max_delay {{out_file rslt/set_afifo_max_delay.tcl} {file
     	        
     	        #set afifo_sdc_wrp_name [regexp -inline {.*x_afifo_sdc_wrp} $afifo_wrptr_sync_cell_name]
     	        
-    	        set afifo_data_mux $afifo_sdc_wrp_name/*mux_tree/*FIFO_MUX/*tvsystem_mux/so_x_tvsystem_manual_so_cell_mux
+    	        set afifo_data_mux $afifo_sdc_wrp_name/*mux_tree/*FIFO_MUX/*tongchips_mux/so_x_tongchips_manual_so_cell_mux
     	        
     	        if {$afifo_local_cnt eq "0"} {
     	            set afifo_local_cnt 1
@@ -1924,19 +1924,19 @@ proc tvsystem_set_afifo_max_delay {{out_file rslt/set_afifo_max_delay.tcl} {file
     lappend ::check_error_list UID-95
 }
 
-proc tvsystem_set_value_deliver_max_delay {{out_file rslt/set_value_deliver_max_delay.tcl} {file_mode w} {out_file_sc rslt/set_value_deliver_special_check_list.tcl} {file_mode_sc w} {out_file_dm rslt/set_value_deliver_dont_merge_list.tcl} {file_mode_dm w}} {
+proc tongchips_set_value_deliver_max_delay {{out_file rslt/set_value_deliver_max_delay.tcl} {file_mode w} {out_file_sc rslt/set_value_deliver_special_check_list.tcl} {file_mode_sc w} {out_file_dm rslt/set_value_deliver_dont_merge_list.tcl} {file_mode_dm w}} {
     set_app_var ::check_error_list [lremove "$::check_error_list" UID-95]
 
     if {$out_file == "stdout"} {
         set file_handler stdout
     } else {
         if {$file_mode == "w" } {
-            puts "tvsystem_set_value_deliver_max_delay to $out_file.prev"
+            puts "tongchips_set_value_deliver_max_delay to $out_file.prev"
             if {[file exists $out_file]==1} {
                 file rename -force $out_file  $out_file.prev
             }
         } elseif {$file_mode == "a"} {
-            puts "tvsystem_set_value_deliver_max_delay append to $out_file.prev"
+            puts "tongchips_set_value_deliver_max_delay append to $out_file.prev"
         } else {
             puts "Error:unknown file_mode: $file_mode"
         }
@@ -1947,12 +1947,12 @@ proc tvsystem_set_value_deliver_max_delay {{out_file rslt/set_value_deliver_max_
         set file_handler_sc stdout_sc
     } else {
         if {$file_mode_sc == "w" } {
-            puts "tvsystem_set_value_deliver_max_delay overwrite to $out_file_sc.prev"
+            puts "tongchips_set_value_deliver_max_delay overwrite to $out_file_sc.prev"
             if {[file exists $out_file_sc]==1} {
                 file rename -force $out_file_sc  $out_file_sc.prev
             }
         } elseif {$file_mode_sc == "a"} {
-            puts "tvsystem_set_value_deliver_max_delay append to $out_file_sc.prev"
+            puts "tongchips_set_value_deliver_max_delay append to $out_file_sc.prev"
         } else {
             puts "Error:unknown file_mode_sc: $file_mode_sc"
         }
@@ -1963,12 +1963,12 @@ proc tvsystem_set_value_deliver_max_delay {{out_file rslt/set_value_deliver_max_
         set file_handler_dm stdout_dm
     } else {
         if {$file_mode_dm == "w" } {
-            puts "tvsystem_set_value_deliver_max_delay overwrite to $out_file_dm.prev"
+            puts "tongchips_set_value_deliver_max_delay overwrite to $out_file_dm.prev"
             if {[file exists $out_file_dm]==1} {
                 file rename -force $out_file_dm  $out_file_dm.prev
             }
         } elseif {$file_mode_dm == "a"} {
-            puts "tvsystem_set_value_deliver_max_delay append to $out_file_dm.prev"
+            puts "tongchips_set_value_deliver_max_delay append to $out_file_dm.prev"
         } else {
             puts "Error:unknown file_mode_dm: $file_mode_dm"
         }
@@ -2003,14 +2003,14 @@ proc tvsystem_set_value_deliver_max_delay {{out_file rslt/set_value_deliver_max_
 		#puts "\[log::\] xxx_value_deliver_sdc_wrp is $value_deliver_sdc_wrp_name"		
 
 
-		foreach_in_collection value_deliver_a2b_sync_cell [get_cells -hier dt_x_tvsystem_manual_dt_cell_syncdff_rst -filter "full_name =~ ${value_deliver_sdc_wrp_name}*a2b*"] {
+		foreach_in_collection value_deliver_a2b_sync_cell [get_cells -hier dt_x_tongchips_manual_dt_cell_syncdff_rst -filter "full_name =~ ${value_deliver_sdc_wrp_name}*a2b*"] {
     	        set value_deliver_a2b_sync_cell_name [get_object_name $value_deliver_a2b_sync_cell]
     	        set value_deliver_b2a_sync_cell_name [string map {a2b b2a} $value_deliver_a2b_sync_cell_name]
     	        set value_deliver_b2a_sync_cell_name [string map {pulse_deliver_1bit_state_b pulse_deliver_1bit_state_a} $value_deliver_b2a_sync_cell_name]
     	        #set value_deliver_sdc_wrp_name [regexp -inline {.*xxx_value_deliver_sdc_wrp} $value_deliver_a2b_sync_cell]
 				#puts "\[log::\] value_deliver_a2b_sync_cell_name is $value_deliver_a2b_sync_cell_name"
 				
-    	        set value_deliver_data_buf $value_deliver_sdc_wrp_name/value_deliver_a/*xxx_value_deliver_buf/*tvsystem_buf/so_x_tvsystem_manual_so_cell_buf
+    	        set value_deliver_data_buf $value_deliver_sdc_wrp_name/value_deliver_a/*xxx_value_deliver_buf/*tongchips_buf/so_x_tongchips_manual_so_cell_buf
 
     	        ##get launch clock
     	        set launch_clk_period 1000000000
@@ -2138,19 +2138,19 @@ proc tvsystem_set_value_deliver_max_delay {{out_file rslt/set_value_deliver_max_
     lappend ::check_error_list UID-95
 }
 
-proc tvsystem_set_value_deliver_1cycle_max_delay {{out_file rslt/set_value_deliver_1cycle_max_delay.tcl} {file_mode w} {out_file_sc rslt/set_value_deliver_1cycle_special_check_list.tcl} {file_mode_sc w} {out_file_dm rslt/set_value_deliver_1cycle_dont_merge_list.tcl} {file_mode_dm w}} {
+proc tongchips_set_value_deliver_1cycle_max_delay {{out_file rslt/set_value_deliver_1cycle_max_delay.tcl} {file_mode w} {out_file_sc rslt/set_value_deliver_1cycle_special_check_list.tcl} {file_mode_sc w} {out_file_dm rslt/set_value_deliver_1cycle_dont_merge_list.tcl} {file_mode_dm w}} {
     set_app_var ::check_error_list [lremove "$::check_error_list" UID-95]
 
     if {$out_file == "stdout"} {
         set file_handler stdout
     } else {
         if {$file_mode == "w" } {
-            puts "tvsystem_set_value_deliver_1cycle_max_delay overwrite to $out_file.prev"
+            puts "tongchips_set_value_deliver_1cycle_max_delay overwrite to $out_file.prev"
             if {[file exists $out_file]==1} {
                 file rename -force $out_file  $out_file.prev
             }
         } elseif {$file_mode == "a"} {
-            puts "tvsystem_set_value_deliver_1cycle_max_delay append to $out_file.prev"
+            puts "tongchips_set_value_deliver_1cycle_max_delay append to $out_file.prev"
         } else {
             puts "Error:unknown file_mode: $file_mode"
         }
@@ -2161,12 +2161,12 @@ proc tvsystem_set_value_deliver_1cycle_max_delay {{out_file rslt/set_value_deliv
         set file_handler_sc stdout_sc
     } else {
         if {$file_mode_sc == "w" } {
-            puts "tvsystem_set_value_deliver_1cycle_max_delay overwrite to $out_file_sc.prev"
+            puts "tongchips_set_value_deliver_1cycle_max_delay overwrite to $out_file_sc.prev"
             if {[file exists $out_file_sc]==1} {
                 file rename -force $out_file_sc  $out_file_sc.prev
             }
         } elseif {$file_mode_sc == "a"} {
-            puts "tvsystem_set_value_deliver_1cycle_max_delay append to $out_file_sc.prev"
+            puts "tongchips_set_value_deliver_1cycle_max_delay append to $out_file_sc.prev"
         } else {
             puts "Error:unknown file_mode_sc: $file_mode_sc"
         }
@@ -2177,12 +2177,12 @@ proc tvsystem_set_value_deliver_1cycle_max_delay {{out_file rslt/set_value_deliv
         set file_handler_dm stdout_dm
     } else {
         if {$file_mode_dm == "w" } {
-            puts "tvsystem_set_value_deliver_1cycle_max_delay overwrite to $out_file_dm.prev"
+            puts "tongchips_set_value_deliver_1cycle_max_delay overwrite to $out_file_dm.prev"
             if {[file exists $out_file_dm]==1} {
                 file rename -force $out_file_dm  $out_file_dm.prev
             }
         } elseif {$file_mode_dm == "a"} {
-            puts "tvsystem_set_value_deliver_1cycle_max_delay append to $out_file_dm.prev"
+            puts "tongchips_set_value_deliver_1cycle_max_delay append to $out_file_dm.prev"
         } else {
             puts "Error:unknown file_mode_dm: $file_mode_dm"
         }
@@ -2215,12 +2215,12 @@ proc tvsystem_set_value_deliver_1cycle_max_delay {{out_file rslt/set_value_deliv
 		set value_deliver_1cycle_sdc_wrp_name [get_object_name $value_deliver_1cycle_sdc_wrp_cell]
 
 
-		foreach_in_collection value_deliver_1cycle_a2b_sync_cell [get_cells -hier dt_x_tvsystem_manual_dt_cell_syncdff_rst -filter "full_name =~ ${value_deliver_1cycle_sdc_wrp_name}*a2b*"] {
+		foreach_in_collection value_deliver_1cycle_a2b_sync_cell [get_cells -hier dt_x_tongchips_manual_dt_cell_syncdff_rst -filter "full_name =~ ${value_deliver_1cycle_sdc_wrp_name}*a2b*"] {
     	        set value_deliver_1cycle_a2b_sync_cell_name [get_object_name $value_deliver_1cycle_a2b_sync_cell]
     	        set value_deliver_1cycle_b2a_sync_cell_name [string map {a2b b2a} $value_deliver_1cycle_a2b_sync_cell_name]
     	        set value_deliver_1cycle_b2a_sync_cell_name [string map {pulse_deliver_1bit_state_b pulse_deliver_1bit_state_a} $value_deliver_1cycle_b2a_sync_cell_name]
      	        #set value_deliver_1cycle_sdc_wrp_name [regexp -inline {.*xxx_value_deliver_1cycle_sdc_wrp} $value_deliver_1cycle_a2b_sync_cell]
-    	        set value_deliver_1cycle_data_buf $value_deliver_1cycle_sdc_wrp_name/value_deliver_a/*xxx_value_deliver_buf/*tvsystem_buf/so_x_tvsystem_manual_so_cell_buf
+    	        set value_deliver_1cycle_data_buf $value_deliver_1cycle_sdc_wrp_name/value_deliver_a/*xxx_value_deliver_buf/*tongchips_buf/so_x_tongchips_manual_so_cell_buf
 
     	        ##get launch clock
     	        set launch_clk_period 1000000000

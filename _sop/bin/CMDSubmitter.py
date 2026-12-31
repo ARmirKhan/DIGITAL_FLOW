@@ -12,7 +12,7 @@ AP = argparse.ArgumentParser(add_help=False)
 
 AP.add_argument("--submitter-type", dest="submitter_type", 
                 choices=["csd",
-                         "tvsystem",
+                         "tongchips",
                          "ptg",
                          "bare",],
                 help="Specifiy command submitter type")
@@ -181,7 +181,7 @@ class PTGLSFSubmitter(LSFSubmitter):
         self.default_resource = "rusage[mem=5GB]"
         self.default_project = "m-m1"
 
-class TVSYSTEMLSFSubmitter(LSFSubmitter):
+class TONGCHIPSLSFSubmitter(LSFSubmitter):
     def __init__(self, args):
         LSFSubmitter.__init__(self, args)
         self.interactive_default_q = "interactive"
@@ -196,7 +196,7 @@ class SubmitterFactory:
         self.logger = logging.getLogger("SubmitterFactory")
         self.all_cs_classes = {"csd"    : CSDLSFSubmitter,
                                "ptg"    : PTGLSFSubmitter,
-                               "tvsystem"     : TVSYSTEMLSFSubmitter,
+                               "tongchips"     : TONGCHIPSLSFSubmitter,
                                "bare"   : BareSubmitter,
                                }
         self.args = args
@@ -217,7 +217,7 @@ class SubmitterFactory:
         elif re.match(r'.*t-head\.cn', hostname):
             self.cmd_submitter_class = self.all_cs_classes["ptg"]
         elif re.match(r'login|node', hostname):
-            self.cmd_submitter_class = self.all_cs_classes["tvsystem"]
+            self.cmd_submitter_class = self.all_cs_classes["tongchips"]
         else:
             self.cmd_submitter_class = self.all_cs_classes["bare"]
 

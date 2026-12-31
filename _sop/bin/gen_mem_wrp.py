@@ -1288,17 +1288,17 @@ class ARMFCITS05Memory (PhysicalMemory):
         s = PhysicalMemory.GenMakefile(self)
         #s += "$(call add,mod,{0},ARM_PG)\n".format(self)
         if self.sram:
-            s += "$(call add,sim,{0},/tvsystem_lib/vendor/arm/tsmc/cln05fb41001/fcisram_sp_hde_perseus_svt_mvt/r7p0/verilog/{0.module_name}.v)\n".format(self)
-            s += "$(call add,lklib,{0},/tvsystem_lib/vendor/arm/tsmc/cln05fb41001/fcisram_sp_hde_perseus_svt_mvt/r7p0/lib-ccs-tnv/{0.module_name}_$(arm_ts05_mem_pvt).db_ccs_tnv)\n".format(self)
+            s += "$(call add,sim,{0},/tongchips_lib/vendor/arm/tsmc/cln05fb41001/fcisram_sp_hde_perseus_svt_mvt/r7p0/verilog/{0.module_name}.v)\n".format(self)
+            s += "$(call add,lklib,{0},/tongchips_lib/vendor/arm/tsmc/cln05fb41001/fcisram_sp_hde_perseus_svt_mvt/r7p0/lib-ccs-tnv/{0.module_name}_$(arm_ts05_mem_pvt).db_ccs_tnv)\n".format(self)
         elif self.mem_port == '2p':
-            s += "$(call add,sim,{0},/tvsystem_lib/vendor/arm/tsmc/cln05fb41001/fcirf_2p_hsc_perseus_svt_mvt/r7p0/verilog/{0.module_name}.v)\n".format(self)
-            s += "$(call add,lklib,{0},/tvsystem_lib/vendor/arm/tsmc/cln05fb41001/fcirf_2p_hsc_perseus_svt_mvt/r7p0/lib-ccs-tnv/{0.module_name}_$(arm_ts05_mem_pvt).db_ccs_tnv)\n".format(self)
+            s += "$(call add,sim,{0},/tongchips_lib/vendor/arm/tsmc/cln05fb41001/fcirf_2p_hsc_perseus_svt_mvt/r7p0/verilog/{0.module_name}.v)\n".format(self)
+            s += "$(call add,lklib,{0},/tongchips_lib/vendor/arm/tsmc/cln05fb41001/fcirf_2p_hsc_perseus_svt_mvt/r7p0/lib-ccs-tnv/{0.module_name}_$(arm_ts05_mem_pvt).db_ccs_tnv)\n".format(self)
         elif self.UHS:
-            s += "$(call add,sim,{0},/tvsystem_lib/vendor/arm/tsmc/cln05fb41001/fcirf_sp_hse_perseus_lvt_mvt/r6p0/verilog/{0.module_name}.v)\n".format(self)
-            s += "$(call add,lklib,{0},/tvsystem_lib/vendor/arm/tsmc/cln05fb41001/fcirf_sp_hse_perseus_lvt_mvt/r6p0/lib-ccs-tnv/{0.module_name}_$(arm_ts05_mem_pvt).db_ccs_tnv)\n".format(self)
+            s += "$(call add,sim,{0},/tongchips_lib/vendor/arm/tsmc/cln05fb41001/fcirf_sp_hse_perseus_lvt_mvt/r6p0/verilog/{0.module_name}.v)\n".format(self)
+            s += "$(call add,lklib,{0},/tongchips_lib/vendor/arm/tsmc/cln05fb41001/fcirf_sp_hse_perseus_lvt_mvt/r6p0/lib-ccs-tnv/{0.module_name}_$(arm_ts05_mem_pvt).db_ccs_tnv)\n".format(self)
         else:
-            s += "$(call add,sim,{0},/tvsystem_lib/vendor/arm/tsmc/cln05fb41001/fcirf_sp_hse_perseus_svt_mvt/r5p0/verilog/{0.module_name}.v)\n".format(self)
-            s += "$(call add,lklib,{0},/tvsystem_lib/vendor/arm/tsmc/cln05fb41001/fcirf_sp_hse_perseus_svt_mvt/r5p0/lib-ccs-tnv/{0.module_name}_$(arm_ts05_mem_pvt).db_ccs_tnv)\n".format(self)
+            s += "$(call add,sim,{0},/tongchips_lib/vendor/arm/tsmc/cln05fb41001/fcirf_sp_hse_perseus_svt_mvt/r5p0/verilog/{0.module_name}.v)\n".format(self)
+            s += "$(call add,lklib,{0},/tongchips_lib/vendor/arm/tsmc/cln05fb41001/fcirf_sp_hse_perseus_svt_mvt/r5p0/lib-ccs-tnv/{0.module_name}_$(arm_ts05_mem_pvt).db_ccs_tnv)\n".format(self)
         s += "\n"
         return s
 

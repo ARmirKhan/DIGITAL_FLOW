@@ -23,10 +23,10 @@ append-path MODULEPATH $rtl_sop_home/modulefiles
 #module load syn/X-2025.06-SP3-p
 setenv DC_HOME /tools/synopsys/syn/X-2025.06-SP3
 #module load lc/X-2025.06-SP2-p
-setenv LMC_HOME /tools/synopsys/lc/X-2025.06-SP2
+setenv LMC_HOME /tools/synopsys/lc/X-2025.06
 #module load prime/W-2024.09-SP5-p
-setenv PT_VERSION W-2024.09-SP5
-setenv PT_HOME /tools/synopsys/prime/W-2024.09-SP5
+setenv PT_VERSION X-2025.06
+setenv PT_HOME /tools/synopsys/prime/X-2025.06
 
 #module load vcs/W-2024.09-SP2
 #module load verdi/W-2024.09-SP2

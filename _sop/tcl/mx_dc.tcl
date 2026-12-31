@@ -12,30 +12,30 @@ set me_tcl_pre_analyze_tcl $::env(PROJECT_BUILD)/backend/syn/$::MODULE_NAME/scr/
 set me_tcl_pre_compile_tcl $::env(PROJECT_BUILD)/backend/syn/$::MODULE_NAME/con/$::MODULE_NAME.DE.pre_compile.tcl
 
 
-#####tvsystem specific # $local_max_delay_sdc_file is only generated for designer's reference, it will not be used by 'soprun syn' flow
-#####tvsystem specific set local_abs_max_delay_sdc_file rslt/$::MODULE_NAME.abs.set_max_delay.sdc
-#####tvsystem specific set local_max_delay_sdc_file rslt/$::MODULE_NAME.set_max_delay.sdc
-#####tvsystem specific set release_max_delay_sdc_file $::env(PROJECT_BUILD)/backend/syn/$::MODULE_NAME/con/func_sdc/$::MODULE_NAME.set_max_delay.sdc
-#####tvsystem specific 
-#####tvsystem specific set local_set_dont_touch_tcl rslt/$::MODULE_NAME.set_dont_touch.tcl
-#####tvsystem specific set release_set_dont_touch_tcl $::env(PROJECT_BUILD)/backend/syn/$::MODULE_NAME/con/$::MODULE_NAME.set_dont_touch.tcl
-#####tvsystem specific 
-#####tvsystem specific set local_set_size_only_tcl rslt/$::MODULE_NAME.set_size_only.tcl
-#####tvsystem specific set release_set_size_only_tcl $::env(PROJECT_BUILD)/backend/syn/$::MODULE_NAME/con/$::MODULE_NAME.set_size_only.tcl
-#####tvsystem specific 
-#####tvsystem specific
+#####tongchips specific # $local_max_delay_sdc_file is only generated for designer's reference, it will not be used by 'soprun syn' flow
+#####tongchips specific set local_abs_max_delay_sdc_file rslt/$::MODULE_NAME.abs.set_max_delay.sdc
+#####tongchips specific set local_max_delay_sdc_file rslt/$::MODULE_NAME.set_max_delay.sdc
+#####tongchips specific set release_max_delay_sdc_file $::env(PROJECT_BUILD)/backend/syn/$::MODULE_NAME/con/func_sdc/$::MODULE_NAME.set_max_delay.sdc
+#####tongchips specific 
+#####tongchips specific set local_set_dont_touch_tcl rslt/$::MODULE_NAME.set_dont_touch.tcl
+#####tongchips specific set release_set_dont_touch_tcl $::env(PROJECT_BUILD)/backend/syn/$::MODULE_NAME/con/$::MODULE_NAME.set_dont_touch.tcl
+#####tongchips specific 
+#####tongchips specific set local_set_size_only_tcl rslt/$::MODULE_NAME.set_size_only.tcl
+#####tongchips specific set release_set_size_only_tcl $::env(PROJECT_BUILD)/backend/syn/$::MODULE_NAME/con/$::MODULE_NAME.set_size_only.tcl
+#####tongchips specific 
+#####tongchips specific
 set local_set_ideal_network_tcl rslt/$::MODULE_NAME.set_ideal_network.tcl
-#####tvsystem specific
+#####tongchips specific
 set release_set_ideal_network_tcl $::env(PROJECT_BUILD)/backend/syn/$::MODULE_NAME/con/$::MODULE_NAME.set_ideal_network.tcl
-#####tvsystem specific 
-#####tvsystem specific set local_dont_merge_list rslt/$::MODULE_NAME.dont_merge.list
-#####tvsystem specific set release_dont_merge_list $::env(PROJECT_BUILD)/backend/syn/$::MODULE_NAME/con/$::MODULE_NAME.dont_merge.list
-#####tvsystem specific 
-#####tvsystem specific set local_skew_list rslt/$::MODULE_NAME.skew.self_ips.list
-#####tvsystem specific set release_skew_list $::env(PROJECT_BUILD)/backend/syn/$::MODULE_NAME/con/special_list/$::MODULE_NAME.skew.self_ips.list
-#####tvsystem specific 
-#####tvsystem specific set local_clk_glitch_free_list rslt/$::MODULE_NAME.clk_glitch_free.list
-#####tvsystem specific set release_clk_glitch_free_list $::env(PROJECT_BUILD)/backend/syn/$::MODULE_NAME/con/special_list/$::MODULE_NAME.clk_glitch_free.list
+#####tongchips specific 
+#####tongchips specific set local_dont_merge_list rslt/$::MODULE_NAME.dont_merge.list
+#####tongchips specific set release_dont_merge_list $::env(PROJECT_BUILD)/backend/syn/$::MODULE_NAME/con/$::MODULE_NAME.dont_merge.list
+#####tongchips specific 
+#####tongchips specific set local_skew_list rslt/$::MODULE_NAME.skew.self_ips.list
+#####tongchips specific set release_skew_list $::env(PROJECT_BUILD)/backend/syn/$::MODULE_NAME/con/special_list/$::MODULE_NAME.skew.self_ips.list
+#####tongchips specific 
+#####tongchips specific set local_clk_glitch_free_list rslt/$::MODULE_NAME.clk_glitch_free.list
+#####tongchips specific set release_clk_glitch_free_list $::env(PROJECT_BUILD)/backend/syn/$::MODULE_NAME/con/special_list/$::MODULE_NAME.clk_glitch_free.list
 
 
 ude_collect_syn_callback
@@ -178,8 +178,8 @@ suppress_message VO-12
 ude_write_vg unmap
 unsuppress_message VO-12
 
-#####tvsystem specific 
-#####tvsystem specific ude_set_dtso_cells
+#####tongchips specific 
+#####tongchips specific ude_set_dtso_cells
 
 ude_check_error
 
@@ -204,22 +204,22 @@ if {$IS_TOP != {} || $COMPILE_STYLE == "quick"} {
 ude_set_clock_uncertainty_for_dc
 ude_set_timing_derate
 
-#####tvsystem specific
+#####tongchips specific
 ude_set_ideal_network
 
 redirect -tee -file rpt/report_clock_hierarchy.rpt {report_clock_hierarchy}
 
-# tvsystem_set_abs_max_delay $local_abs_max_delay_sdc_file
-# tvsystem_set_afifo_max_delay $local_max_delay_sdc_file w $local_skew_list w $local_dont_merge_list w
-# tvsystem_set_value_deliver_max_delay $local_max_delay_sdc_file a $local_skew_list a $local_dont_merge_list a
-# tvsystem_set_value_deliver_1cycle_max_delay $local_max_delay_sdc_file a $local_skew_list a $local_dont_merge_list a
-#####tvsystem specific 
-#####tvsystem specific if {$::NO_AUTO_MAX_DELAY == 1} {
-#####tvsystem specific     puts "NO_AUTO_MAX_DELAY set, skip automatic max_delay sourcing, but '$local_abs_max_delay_sdc_file' will always be generated, just like I will always love you..."
-#####tvsystem specific } else {
-#####tvsystem specific     exec touch $local_max_delay_sdc_file
-#####tvsystem specific     source -e -v $local_max_delay_sdc_file
-#####tvsystem specific }
+# tongchips_set_abs_max_delay $local_abs_max_delay_sdc_file
+# tongchips_set_afifo_max_delay $local_max_delay_sdc_file w $local_skew_list w $local_dont_merge_list w
+# tongchips_set_value_deliver_max_delay $local_max_delay_sdc_file a $local_skew_list a $local_dont_merge_list a
+# tongchips_set_value_deliver_1cycle_max_delay $local_max_delay_sdc_file a $local_skew_list a $local_dont_merge_list a
+#####tongchips specific 
+#####tongchips specific if {$::NO_AUTO_MAX_DELAY == 1} {
+#####tongchips specific     puts "NO_AUTO_MAX_DELAY set, skip automatic max_delay sourcing, but '$local_abs_max_delay_sdc_file' will always be generated, just like I will always love you..."
+#####tongchips specific } else {
+#####tongchips specific     exec touch $local_max_delay_sdc_file
+#####tongchips specific     source -e -v $local_max_delay_sdc_file
+#####tongchips specific }
 
 #ude_check_design_timing unmap
 
@@ -269,33 +269,33 @@ ude_write_vg mapped
 ude_check_error
 
 
-#####tvsystem specific puts "Collect glitch free mux instance"
-#####tvsystem specific ude_get_glitch_free_mux_list
-#####tvsystem specific 
-#####tvsystem specific puts "re-generate dt/so after compilation"
-#####tvsystem specific ude_set_dtso_cells
-#####tvsystem specific 
-#####tvsystem specific
+#####tongchips specific puts "Collect glitch free mux instance"
+#####tongchips specific ude_get_glitch_free_mux_list
+#####tongchips specific 
+#####tongchips specific puts "re-generate dt/so after compilation"
+#####tongchips specific ude_set_dtso_cells
+#####tongchips specific 
+#####tongchips specific
 puts "re-generate ideal after compilation"
-#####tvsystem specific
+#####tongchips specific
 ude_set_ideal_network
-#####tvsystem specific 
-#####tvsystem specific tvsystem_set_abs_max_delay $local_abs_max_delay_sdc_file
-#####tvsystem specific tvsystem_set_afifo_max_delay $local_max_delay_sdc_file w $local_skew_list w $local_dont_merge_list w
-#####tvsystem specific tvsystem_set_value_deliver_max_delay $local_max_delay_sdc_file a $local_skew_list a $local_dont_merge_list a
-#####tvsystem specific tvsystem_set_value_deliver_1cycle_max_delay $local_max_delay_sdc_file a $local_skew_list a $local_dont_merge_list a
+#####tongchips specific 
+#####tongchips specific tongchips_set_abs_max_delay $local_abs_max_delay_sdc_file
+#####tongchips specific tongchips_set_afifo_max_delay $local_max_delay_sdc_file w $local_skew_list w $local_dont_merge_list w
+#####tongchips specific tongchips_set_value_deliver_max_delay $local_max_delay_sdc_file a $local_skew_list a $local_dont_merge_list a
+#####tongchips specific tongchips_set_value_deliver_1cycle_max_delay $local_max_delay_sdc_file a $local_skew_list a $local_dont_merge_list a
 
-#####tvsystem specific # Append more dont_merge by auto-colllecting
-#####tvsystem specific ude_get_dont_merge_list
+#####tongchips specific # Append more dont_merge by auto-colllecting
+#####tongchips specific ude_get_dont_merge_list
 
 
 # exec cp -f $local_max_delay_sdc_file $release_max_delay_sdc_file
-#####tvsystem specific exec cp -f $local_set_dont_touch_tcl    $release_set_dont_touch_tcl
-#####tvsystem specific exec cp -f $local_set_size_only_tcl     $release_set_size_only_tcl
-#####tvsystem specific exec cp -f $local_set_ideal_network_tcl $release_set_ideal_network_tcl
-#####tvsystem specific exec cp -f $local_dont_merge_list       $release_dont_merge_list
-#####tvsystem specific exec cp -f $local_skew_list             $release_skew_list
-#####tvsystem specific exec cp -f $local_clk_glitch_free_list  $release_clk_glitch_free_list
+#####tongchips specific exec cp -f $local_set_dont_touch_tcl    $release_set_dont_touch_tcl
+#####tongchips specific exec cp -f $local_set_size_only_tcl     $release_set_size_only_tcl
+#####tongchips specific exec cp -f $local_set_ideal_network_tcl $release_set_ideal_network_tcl
+#####tongchips specific exec cp -f $local_dont_merge_list       $release_dont_merge_list
+#####tongchips specific exec cp -f $local_skew_list             $release_skew_list
+#####tongchips specific exec cp -f $local_clk_glitch_free_list  $release_clk_glitch_free_list
 
 
 
@@ -313,7 +313,7 @@ ude_post_compile_report
 write_script -no_annotated_check -no_annotated_delay -no_cg -format dctcl -output rslt/${MODULE_NAME}.dctcl
 
 exec $env(PROJECT_HOME)/flow/_sop/bin/create_cell_statistics.sh rpt/report_reference.mapped.rpt
-#####tvsystem specific exec cat rslt/$::MODULE_NAME.func.sdc $local_max_delay_sdc_file > rslt/$::MODULE_NAME.merged.sdc
+#####tongchips specific exec cat rslt/$::MODULE_NAME.func.sdc $local_max_delay_sdc_file > rslt/$::MODULE_NAME.merged.sdc
 
 
 exit

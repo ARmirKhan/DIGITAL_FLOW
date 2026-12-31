@@ -33,9 +33,9 @@ if {$FLAT_PT_FLOW != {}} {
 #     source -v -echo $ABS_MAX_DELAY_SDC
 # }
 
-# tvsystem TODO if { $WITHOUT_IDEAL == {} } {
-# tvsystem TODO     ude_load_dc_ideal_network    
-# tvsystem TODO }
+# TongChips TODO if { $WITHOUT_IDEAL == {} } {
+# TongChips TODO     ude_load_dc_ideal_network    
+# TongChips TODO }
 
 if { [info procs ptshell_callback_post_sdc] != {} }  {
     puts "Call ptshell_callback_post_sdc from $SOPFLOW_CALLBACK"

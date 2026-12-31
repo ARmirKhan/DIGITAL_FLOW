@@ -1,7 +1,7 @@
 sop_base=$(RTL_SOP_HOME)
 bsub_enable = 1
 # memory_home = $(MEMORY_BASE)/$(memory_vendor)
-# fci_memory_home = /tvsystem_lib/tsmc/cln05/arm/lib/fci
+# fci_memory_home = /tongchips_lib/tsmc/cln05/arm/lib/fci
 # fcirf_2p_version = r7p0_01eac0
 # fcirf_sp_lvt_version = r7p0
 # fcirf_sp_svt_version = r6p0
