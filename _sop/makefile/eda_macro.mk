@@ -67,15 +67,147 @@ types += mkway
 types += symblib # 
 types += mem_name_pattern
 types += lib_name_pattern
-types += svt_lib_pattern
 types += hvt_lib_pattern
+types += rvt_lib_pattern
 types += lvt_lib_pattern
+types += slvt_lib_pattern
+types += ulvt_lib_pattern
 
 types += use_dw_lib
 
-types += svt_ratio
-types += lvt_ratio
 types += hvt_ratio
+types += rvt_ratio
+types += lvt_ratio
+types += slvt_ratio
+types += ulvt_ratio
+
+types += libcell_pattern
+types += dt_cell_pattern
+types += so_cell_pattern
+types += dt_pin_pattern
+types += dt_net_pattern
+
+types += operation_condition
+types += critical_range
+
+types += sgdc seedsgdc sdc2sgdc comsgdc common_sgdc
+types += lp_check_stage
+types += lp_check_point			
+types += common_lp_waiver lp_waiver lp_merged_waiver
+types += common_lint_waiver lint_waiver
+types += common_cdc_waiver cdc_waiver flat_cdc_waiver
+types += common_rdc_waiver rdc_waiver flat_rdc_waiver
+types += lint_core_num
+types += lint_setting
+types += vcst_sdc
+types += flat_vcst_sdc
+
+types += vloganopt	   # extra vlogan compilation option required by the design
+types += vcsopt		   # extra vcs compilation option required by the design
+types += simvopt	   # extra simv options required by the design
+
+# vcs compile options that ONLY take effect at core.vcs_opt
+types += dvsim_vcsopt
+types += synopsys_sim_setup
+
+types += write_vg_before_link
+types += ude_check_floating_input
+types += ude_check_floating_output
+types += ude_compile_style
+types += force_mux_mapping
+types += force_mux_infer
+types += multibit
+types += paramvalue
+types += usesynccell
+types += array_mux_percentage
+types += dc_keep_hierarchy
+types += synvg synddc fm_synvg fm_synddc
+types += prvg fm_prvg
+types += svf ddc mapped_vg
+types += dc_script_after_link
+types += dc_script_pre_compile
+types += skip_timing_group_rpt
+
+types += etm
+
+types += extsynblk
+types += extsynddc
+types += extsynvg
+types += ext_read_style
+
+types += snps_ts12_hp_run # will tune dont_touch list to achieve higher Freq
+types += snps_ts12_esh_ratio # limit the SNPS TS12 ESH (12T) cell usage
+
+types += stdcell # stdcell lib mod name, will be used by DC synthesis
+types += channel_height
+types += tech_cell_wrapper # concrete cell_wrapper mod name associcated with technology library
+types += tech_cell_wrapper_stem # concrete cell_wrapper mod name associcated with technology library
+types += path_group_per_clk
+
+types += qrsh_dc_mem_free			\
+         qrsh_pt_mem_free			\
+         qrsh_fm_mem_free			\
+         qrsh_sg_mem_free
+
+types += pt_sdc_check				\
+         pt_addon_check
+
+types += ptpx_fsdb				\
+	 ptpx_strippath				\
+         ptpx_sdc ptpx_parastic
+
+types += min_sdf max_sdf			\
+         sdf_1 sdf_2 sdf_3 sdf_4		\
+         sdf_5 sdf_6 sdf_7 sdf_8		\
+         sdf_9 sdf_10
+
+types += fm_timeout_limit			\
+	 fm_blackbox
+
+# When an RTL module has parameters and is instantiated multiple
+# times, design names in netlist are uniqufied with parameter suffixes. 
+types += fm_ref_use_rtl
+
+types += dcp xci mif xdc ucf edf stub		\
+         vivadoopt-part				\
+         vivadoopt-board			\
+         vivadoopt-synth_design			\
+         vivadoopt-ooc-synth_design		\
+         vivadoopt-opt_design			\
+         vivadoopt-place_design			\
+         vivadoopt-route_design			\
+         vivadoopt-phys_opt_design		\
+         vivadoopt-tcl_proc			\
+         vivadoopt-rsync_merge_file		\
+         topxdc oocxdc
+
+types += quartus_family
+types += quartus_device
+types += quartus_virtual_pin
+types += quartus_xdc
+
+types += quartus_opt_mode
+# choose from following values: 
+# BALANCED
+#
+# HIGH PERFORMANCE EFFORT
+# HIGH PERFORMANCE EFFORT WITH MAXIMUM PLACEMENT EFFORT
+# SUPERIOR PERFORMANCE
+# SUPERIOR PERFORMANCE WITH MAXIMUM PLACEMENT EFFORT
+#
+# AGGRESSIVE AREA
+#
+# HIGH PLACEMENT ROUTABILITY EFFORT
+# HIGH PACKING ROUTABILITY EFFORT
+# OPTIMIZE NETLIST FOR ROUTABILITY
+#
+# HIGH POWER EFFORT
+# AGGRESSIVE POWER
+#
+# AGGRESSIVE COMPILE TIME
+
+types += easic_device
+types += easic_package
 
 types += libcell_pattern
 types += dt_cell_pattern
@@ -206,6 +338,20 @@ types += easic_device
 types += easic_package
 
 types += bsub_cpu
+types += bsub_mem 
+types += bsub_queue
+types += bsub_resource ptg_dblk
+
+types += sim_so_lib
+
+$(call mapi-setup,$(types))
+
+mkdir = mkdir -p
+
+default_bsub_resource = select[mem>5] rusage[mem=5]
+
+dot_T=pdf
+
 types += bsub_mem 
 types += bsub_queue
 types += bsub_resource ptg_dblk
@@ -614,21 +760,21 @@ endef
 
 bsub_mode  = interactive
 #bsub_proj  = m-m1
-#bsub_queue = interactive
+bsub_queue = normal
 bsub_cpu ?= 1
 bsub_mem ?= 10
 other_args = 
 
 define makefile-var-to-run-eda-opt
-$(if $(bsub_enable),									\
-     -lsf										\
-     -n $(call shallow-nonempty-get,bsub_cpu,$1,$(bsub_cpu))				\
-     -R "rusage[mem=$(call shallow-nonempty-get,bsub_mem,$1,$(bsub_mem))]"		\
-     $(if $(call shallow-get,bsub_queue,$1),-q $(call shallow-get,bsub_queue,$1),	\
-          $(if $(bsub_queue),-q $(bsub_queue)))						\
-     --bsub-mode $(bsub_mode)								\
-     $(if $(bsub_interactive_mode),--bsub-mode interactive))				\
-$(if $(strip $(no_session_log)),--no-session-log)
+$(if $(bsub_enable), \
+     -lsf \
+     -n $(call shallow-nonempty-get,bsub_cpu,$1,$(if $(strip $(syn_cores)),$(syn_cores),$(bsub_cpu))) \
+     -R "rusage[mem=$(call shallow-nonempty-get,bsub_mem,$1,$(bsub_mem))]" \
+     $(if $(call shallow-get,bsub_queue,$1),-q $(call shallow-get,bsub_queue,$1), \
+          $(if $(bsub_queue),-q $(bsub_queue))) \
+     --bsub-mode $(bsub_mode) \
+     $(if $(bsub_interactive_mode),--bsub-mode interactive)) \
+         $(if $(strip $(no_session_log)),--no-session-log)
 endef
 
 define sanity-stdcell-mod-check
@@ -800,8 +946,10 @@ $(syn_base)/$1/.synopsys_dc.setup.new : $(syn_base)/$1/.dir_flag $(mx_dc_setting
 	@echo 'set IS_TOP {$$(call shallow-get,istop,$1)}' >> $$@
 	@echo 'set LIB_NAME_PATTERN {$$(call get,lib_name_pattern,$(call shallow-get,stdcell,$1))}' >> $$@
 	@echo 'set HVT_LIB_PATTERN {$$(call get,hvt_lib_pattern,$(call shallow-get,stdcell,$1))}' >> $$@
-	@echo 'set SVT_LIB_PATTERN {$$(call get,svt_lib_pattern,$(call shallow-get,stdcell,$1))}' >> $$@
+	@echo 'set RVT_LIB_PATTERN {$$(call get,rvt_lib_pattern,$(call shallow-get,stdcell,$1))}' >> $$@
 	@echo 'set LVT_LIB_PATTERN {$$(call get,lvt_lib_pattern,$(call shallow-get,stdcell,$1))}' >> $$@
+	@echo 'set SLVT_LIB_PATTERN {$$(call get,slvt_lib_pattern,$(call shallow-get,stdcell,$1))}' >> $$@
+	@echo 'set ULVT_LIB_PATTERN {$$(call get,ulvt_lib_pattern,$(call shallow-get,stdcell,$1))}' >> $$@
 	@echo 'set MEM_NAME_PATTERN {$$(call get,mem_name_pattern,$(call shallow-get,stdcell,$1))}' >> $$@
 	@echo 'set SO_CELL_PATTERN {$$(call get,so_cell_pattern,$(call shallow-get,stdcell,$1) $1)}' >> $$@
 	@echo 'set DT_CELL_PATTERN {$$(call get,dt_cell_pattern,$(call shallow-get,stdcell,$1) $1)}' >> $$@
@@ -812,7 +960,7 @@ $(syn_base)/$1/.synopsys_dc.setup.new : $(syn_base)/$1/.dir_flag $(mx_dc_setting
 	@echo 'set USESYNCCELL {$$(call shallow-get,usesynccell,$1)}' >> $$@
 	@echo 'set CHECK_FLOATING_INPUT {$$(call shallow-get,ude_check_floating_input,$1)}' >> $$@
 	@echo 'set CHECK_FLOATING_OUTPUT {$$(call shallow-get,ude_check_floating_output,$1)}' >> $$@
-	@echo 'set MAX_CORE $(call shallow-nonempty-get,dcmaxcore,$1,16)' >> $$@
+	@echo 'set MAX_CORE $(call shallow-nonempty-get,dcmaxcore,$1,$(if $(strip $(syn_cores)),$(syn_cores),16))' >> $$@
 	@echo 'set COMPILE_STYLE {$$(call shallow-nonempty-get,ude_compile_style,$1,$(compile_style))}' >> $$@
 	@echo 'set FORCE_MUX_MAPPING {$$(call shallow-get,force_mux_mapping,$1)}' >> $$@
 	@echo 'set MULTIBIT {$$(call shallow-get,multibit,$1)}' >> $$@
@@ -822,9 +970,11 @@ $(syn_base)/$1/.synopsys_dc.setup.new : $(syn_base)/$1/.dir_flag $(mx_dc_setting
 	@echo 'set DC_SCRIPT_AFTER_LINK {$$(call shallow-get,dc_script_after_link,$1)}' >> $$@
 	@echo 'set DC_SCRIPT_PRE_COMPILE {$$(call shallow-get,dc_script_pre_compile,$1)}' >> $$@
 	@echo 'set DC_KEEP_HIERARCHY {$$(call shallow-nonempty-get,dc_keep_hierarchy,$1,1)}' >> $$@
-	@echo 'set LVT_RATIO {$$(call shallow-get,lvt_ratio,$1)}' >> $$@
-	@echo 'set SVT_RATIO {$$(call shallow-get,svt_ratio,$1)}' >> $$@
 	@echo 'set HVT_RATIO {$$(call shallow-get,hvt_ratio,$1)}' >> $$@
+	@echo 'set RVT_RATIO {$$(call shallow-get,rvt_ratio,$1)}' >> $$@
+	@echo 'set LVT_RATIO {$$(call shallow-get,lvt_ratio,$1)}' >> $$@
+	@echo 'set SLVT_RATIO {$$(call shallow-get,slvt_ratio,$1)}' >> $$@
+	@echo 'set ULVT_RATIO {$$(call shallow-get,ulvt_ratio,$1)}' >> $$@
 	@echo 'set SNPS_TS12_HP_RUN {$$(call shallow-get,snps_ts12_hp_run,$1)}' >> $$@
 	@echo 'set SNPS_TS12_ESH_RATIO {$$(call shallow-get,snps_ts12_esh_ratio,$1)}' >> $$@
 
@@ -992,21 +1142,28 @@ $(syn_base)/$1/.synopsys_dc.setup.new : $(syn_base)/$1/.dir_flag $(mx_dc_setting
 	@echo 'set EXTRA_DT_CELL_PATTERN {$$(call get,extra_dt_cell_pattern,$1)}' >> $$@
 	@echo 'set MEM_NAME_PATTERN {$$(call get,mem_name_pattern,$1)}' >> $$@
 	@echo 'set HVT_LIB_PATTERN {$$(call get,hvt_lib_pattern,$1)}' >> $$@
+	@echo 'set RVT_LIB_PATTERN {$$(call get,rvt_lib_pattern,$1)}' >> $$@
 	@echo 'set LVT_LIB_PATTERN {$$(call get,lvt_lib_pattern,$1)}' >> $$@
+	@echo 'set SLVT_LIB_PATTERN {$$(call get,slvt_lib_pattern,$1)}' >> $$@
+	@echo 'set ULVT_LIB_PATTERN {$$(call get,ulvt_lib_pattern,$1)}' >> $$@
 	@echo 'set CRITICAL_RANGE {$$(call get,critical_range,$1)}' >> $$@
 	@echo 'set MACRO {$$(call get,macro,$1)}' >> $$@
 	@echo 'set PARAMVALUE {$$(call shallow-get,paramvalue,$1)}' >> $$@
 	@echo 'set USESYNCCELL {$$(call shallow-get,usesynccell,$1)}' >> $$@
 	@echo 'set CHECK_FLOATING_INPUT {$$(call shallow-get,ude_check_floating_input,$1)}' >> $$@
 	@echo 'set CHECK_FLOATING_OUTPUT {$$(call shallow-get,ude_check_floating_output,$1)}' >> $$@
-	@echo 'set MAX_CORE $(call shallow-nonempty-get,dcmaxcore,$1,16)' >> $$@
+	@echo 'set MAX_CORE $(call shallow-nonempty-get,dcmaxcore,$1,$(if $(strip $(syn_cores)),$(syn_cores),16))' >> $$@
 	@echo 'set FORCE_MUX_MAPPING {$$(call shallow-get,force_mux_mapping,$1)}' >> $$@
 	@echo 'set MULTIBIT {$$(call shallow-get,multibit,$1)}' >> $$@
 	@echo 'set FORCE_MUX_INFER {$$(call shallow-get,force_mux_infer,$1)}' >> $$@
 	@echo 'set ARRAY_MUX_PERCENTAGE {$$(call shallow-get,array_mux_percentage,$1)}' >> $$@
 	@echo 'set SOPFLOW_CALLBACK {$$(call shallow-get,sopflow_callback,$1)}' >> $$@
 	@echo 'set DC_KEEP_HIERARCHY {$$(call shallow-nonempty-get,dc_keep_hierarchy,$1,1)}' >> $$@
+	@echo 'set HVT_RATIO {$$(call shallow-nonempty-get,hvt_ratio,$1,0)}' >> $$@
+	@echo 'set RVT_RATIO {$$(call shallow-nonempty-get,rvt_ratio,$1,0)}' >> $$@
 	@echo 'set LVT_RATIO {$$(call shallow-nonempty-get,lvt_ratio,$1,0)}' >> $$@
+	@echo 'set SLVT_RATIO {$$(call shallow-nonempty-get,slvt_ratio,$1,0)}' >> $$@
+	@echo 'set ULVT_RATIO {$$(call shallow-nonempty-get,ulvt_ratio,$1,0)}' >> $$@
 
 	@echo "" >> $$@
 	@echo 'set SUB_MODULES {}' >> $$@
