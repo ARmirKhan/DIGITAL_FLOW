@@ -1,2 +1,51 @@
-#ignore temp file
-_sop/bin/__pycache__/*.pyc
+# ====================== import and simulation output file, no need submit ======================
+run/
+out/
+output/
+import/
+*.log
+*.dump
+*.fsdb
+*.vcd
+*.saif
+*.wlf
+*.shm
+novas*
+verdi*
+
+work/
+INCA_libs/
+simv*
+csrc/
+uvm_*_coverage/
+coverage_report/
+
+# ===================== temp file =====================
+*.swp
+*.swo
+*~
+
+.vscode/
+.DS_Store
+.nfs*
+
+# ===================== Python file =====================
+__pycache__/
+*.pyc
+.venv/
+
+# ===================== eda/c compile bin/elf file =====================
+*.jou
+*.log
+*.rpt
+*.bit
+*.bin
+*.mcs
+*.dis
+xsim/
+*.prj
+
+# ===================== local file =====================
+*.local
+*.env
+secret.conf
