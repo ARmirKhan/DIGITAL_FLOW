@@ -852,7 +852,7 @@ proc ude_set_clock_uncertainty_for_dc {} {
             set orig($attr) $value
         }
 
-        # 20% of actual clock period: do not relax original constraints.
+        # 20% of actual clock period; do not relax original constraints.
         set setup [expr {$period * $setup_ratio}]
         set setup [expr {max($setup, $orig(setup_uncertainty))}]
         set hold  [expr {max($hold_margin, $orig(hold_uncertainty))}]
